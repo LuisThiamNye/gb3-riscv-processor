@@ -1,0 +1,39 @@
+#!/bin/python3
+
+import sys
+import os
+import subprocess
+
+def read_entire_file(path):
+	s = ""
+	with open(path) as f:
+		s = f.read()
+	return s
+
+def write_entire_file(path, content):
+	with open(path, 'w') as f:
+		print(content, file=f)
+
+def ensure_dir(directory):
+	if not os.path.exists(directory):
+		os.makedirs(directory)
+
+args = sys.argv
+
+prog_name = args[1]
+action = args[2]
+
+build_dir = "build/"+prog_name
+ensure_dir(build_dir)
+
+if action == "sf":
+	s = read_entire_file("run.m.template")
+	s = s.replace("%", prog_name)
+	write_entire_file("run.m", s)
+	os.system("sf run.m")
+
+elif action == "c":
+	mf = read_entire_file("Makefile.template")
+	write_entire_file(build_dir+"/Makefile", mf)
+	subprocess.run("make", cwd=build_dir, env={"PROGRAM": prog_name, "PROGRAM-SF": prog_name+"-sf"})
+

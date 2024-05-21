@@ -51,11 +51,17 @@ module top (led);
 	reg		ENCLKHF		= 1'b1;	// Plock enable
 	reg		CLKHF_POWERUP	= 1'b1;	// Power up the HFOSC circuit
 
+`ifdef MEASURE_CLOCK
+	reg my_LEDstatus = 1;
+	reg [31:0] my_count = 0;
+	wire [7:0] nothingness_wire;
+`endif
+
 
 	/*
 	 *	Use the iCE40's hard primitive for the clock source.
 	 */
-	SB_HFOSC #(.CLKHF_DIV("0b11")) OSCInst0 (
+	SB_HFOSC #(.CLKHF_DIV("0b11")) OSCInst0 ( // 48MHz/8 = 6 MHz
 		.CLKHFEN(ENCLKHF),
 		.CLKHFPU(CLKHF_POWERUP),
 		.CLKHF(clk)
@@ -99,9 +105,29 @@ module top (led);
 			.memread(data_memread), 
 			.read_data(data_out),
 			.sign_mask(data_sign_mask),
+`ifdef MEASURE_CLOCK
+			.led(nothingness_wire),
+`else
 			.led(led),
+`endif
 			.clk_stall(data_clk_stall)
 		);
 
 	assign clk_proc = (data_clk_stall) ? 1'b1 : clk;
+
+`ifdef MEASURE_CLOCK
+	always @(posedge clk_proc) begin
+		if (my_count > 600000) begin // 10 Hz
+			my_LEDstatus <= !my_LEDstatus; // 5 Hz
+			my_count <= 0;
+		end
+		else begin
+			my_count <= my_count + 1;
+		end
+	end
+	assign	led[0] = my_LEDstatus;
+	assign	led[1] = my_LEDstatus;
+	assign	led[3] = my_LEDstatus;
+	assign	led[4] = my_LEDstatus;
+`endif
 endmodule
