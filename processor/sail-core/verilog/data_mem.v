@@ -44,7 +44,7 @@ module data_mem (clk, addr, write_data, memwrite, memread, sign_mask, read_data,
 	input [31:0]		write_data;
 	input			memwrite;
 	input			memread;
-	input [3:1]		sign_mask;
+	input [3:0]		sign_mask;
 	output reg [31:0]	read_data;
 	output [7:0]		led;
 	output reg		clk_stall;	//Sets the clock high
@@ -96,7 +96,7 @@ module data_mem (clk, addr, write_data, memwrite, memread, sign_mask, read_data,
 	/*
 	 *	Sign_mask buffer
 	 */
-	reg [3:1]		sign_mask_buf;
+	reg [3:0]		sign_mask_buf;
 
 	/*
 	 *	Block memory registers
