@@ -60,8 +60,9 @@ module top (led);
 
 	/*
 	 *	Use the iCE40's hard primitive for the clock source.
+	 * We can divide by 1, 2, 4, or 8.
 	 */
-	SB_HFOSC #(.CLKHF_DIV("0b10")) OSCInst0 ( // 48MHz/8 = 6 MHz
+	SB_HFOSC #(.CLKHF_DIV("0b10")) OSCInst0 (
 		.CLKHFEN(ENCLKHF),
 		.CLKHFPU(CLKHF_POWERUP),
 		.CLKHF(clk)
