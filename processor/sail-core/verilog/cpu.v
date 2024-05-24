@@ -72,7 +72,7 @@ module cpu(
 	output [31:0]		data_mem_WrData;
 	output			data_mem_memwrite;
 	output			data_mem_memread;
-	output [3:0]		data_mem_sign_mask;
+	output [3:1]		data_mem_sign_mask;
 
 	/*
 	 *	Program Counter
@@ -121,7 +121,7 @@ module cpu(
 	wire [4:0]		RegA_AddrFwdFlush_mux_out;
 	wire [4:0]		RegB_AddrFwdFlush_mux_out;
 	wire [31:0]		rdValOut_CSR;
-	wire [3:0]		dataMem_sign_mask;
+	wire [3:1]		dataMem_sign_mask;
 
 	/*
 	 *	Execute stage
@@ -312,7 +312,7 @@ module cpu(
 	//ID/EX Pipeline Register
 	id_ex id_ex_reg(
 			.clk(clk),
-			.data_in({if_id_out[63:52], RegB_AddrFwdFlush_mux_out, RegA_AddrFwdFlush_mux_out, if_id_out[43:39], dataMem_sign_mask, alu_ctl, imm_out, RegB_mux_out, RegA_mux_out, if_id_out[31:0], cont_mux_out[10:7], predict, cont_mux_out[6:0]}),
+			.data_in({if_id_out[63:52], RegB_AddrFwdFlush_mux_out, RegA_AddrFwdFlush_mux_out, if_id_out[43:39], dataMem_sign_mask, 1'bX, alu_ctl, imm_out, RegB_mux_out, RegA_mux_out, if_id_out[31:0], cont_mux_out[10:7], predict, cont_mux_out[6:0]}),
 			.data_out(id_ex_out)
 		);
 
@@ -514,5 +514,5 @@ module cpu(
 	assign data_mem_WrData = wb_fwd2_mux_out;
 	assign data_mem_memwrite = ex_cont_mux_out[4];
 	assign data_mem_memread = ex_cont_mux_out[5];
-	assign data_mem_sign_mask = id_ex_out[150:147];
+	assign data_mem_sign_mask = id_ex_out[150:148];
 endmodule

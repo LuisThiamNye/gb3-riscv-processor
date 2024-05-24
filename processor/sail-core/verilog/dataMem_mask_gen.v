@@ -43,10 +43,8 @@
 
 
 module sign_mask_gen(func3, sign_mask);
-	input [2:0]	func3;
-	output [3:0]	sign_mask;
-
-	reg [2:0]	mask;
+	input [2:0]	func3; // Bit 2 is high to indicate an unsigned operation; Bits 1 and 0 indicate the width.
+	output [3:1]	sign_mask;
 
 	/*
 	 *	sign - for LBU and LHU the sign bit is 0, indicating read data should be zero extended, otherwise sign extended
@@ -54,15 +52,13 @@ module sign_mask_gen(func3, sign_mask);
 	 *
 	 *	TODO - a Karnaugh map should be able to describe the mask without case, the case is for reading convenience
 	*/
+	// func3[1:0], mask
+	// 2'b00  3'b001 // byte only
+	// 2'b01  3'b011 // halfword
+	// 2'b10  3'b111 // word
+	// 2'b11  X // should not happen for loads/stores
 
-	always @(*) begin
-		case(func3[1:0])
-			2'b00: mask = 3'b001;	// byte only
-			2'b01: mask = 3'b011;	// halfword
-			2'b10: mask = 3'b111;	// word
-			default: mask = 3'b000;	// should not happen for loads/stores
-		endcase
-	end
-
-	assign sign_mask = {(~func3[2]), mask};
+	assign sign_mask[3] = ~func3[2];
+	assign sign_mask[2] = func3[1];
+	assign sign_mask[1] = func3[1] | func3[0];
 endmodule
