@@ -25,3 +25,5 @@
 **/*.map
 *.node0
 *.out
+
+benchmarks/build
