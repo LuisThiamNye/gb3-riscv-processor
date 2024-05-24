@@ -27,3 +27,8 @@
 *.out
 
 benchmarks/build
+/build
+/benchmarks/*.gch
+.build
+out
+/sim/*.raddbg_profile
