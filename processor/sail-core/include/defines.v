@@ -1,0 +1,7 @@
+
+`define INSN_INDEX_WIDTH  10
+`define MEMORY_MAX_INSNS  (2**10)
+`define LED_REG_MEMORY_ADDRESS  32'h2000
+
+// 255 words of data section + additional memory for the stack?
+`define DATA_BLOCK_N_WORDS  1024

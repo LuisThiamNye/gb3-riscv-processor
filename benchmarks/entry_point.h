@@ -2,8 +2,10 @@
 
 void run_test(void);
 
+#define DBG_REG_ADDR   ((u32*)0x2000)
+
 int main(void) {
-	volatile u32 *debug_pins_register = (u32*)0x2000;
+	volatile u32 *debug_pins_register = DBG_REG_ADDR;
 	*debug_pins_register = DBG_PINS;
 
 	run_test();

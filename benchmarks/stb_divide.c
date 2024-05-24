@@ -1,7 +1,9 @@
 #include "entry_point.h"
 
+#define DBG_REG_ADDR   ((u32*)0x2000)
+
 void led_panic(void) {
-	volatile u32 *debug_pins_register = (u32*)0x2000;
+	volatile u32 *debug_pins_register = DBG_REG_ADDR;
 	*debug_pins_register = 0xff;
 
 	while (1){

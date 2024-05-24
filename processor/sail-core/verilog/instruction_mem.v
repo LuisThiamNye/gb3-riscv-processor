@@ -34,14 +34,11 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 
-
+`include "sail-core/include/defines.v"
 
 /*
  *	RISC-V instruction memory
  */
-
-`define INSN_INDEX_WIDTH  10
-`define MEMORY_MAX_INSNS  (2**10)
 
 module instruction_memory(addr, out);
 	input [31:0]		addr;
@@ -49,8 +46,6 @@ module instruction_memory(addr, out);
 
 	/*
 	 *	Size the instruction memory.
-	 *
-	 *	(Bad practice: The constant should be a `define).
 	 */
 	reg [31:0]		instruction_memory[0:`MEMORY_MAX_INSNS-1];
 

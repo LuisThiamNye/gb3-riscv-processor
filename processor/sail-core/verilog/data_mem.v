@@ -34,7 +34,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 
-
+`include "sail-core/include/defines.v"
 
 //Data cache
 
@@ -52,7 +52,7 @@ module data_mem (clk, addr, write_data, memwrite, memread, sign_mask, read_data,
 	/*
 	 *	led register
 	 */
-	reg [31:0]		led_reg;
+	reg [7:0]		led_reg;
 
 	/*
 	 *	Current state
@@ -100,20 +100,18 @@ module data_mem (clk, addr, write_data, memwrite, memread, sign_mask, read_data,
 
 	/*
 	 *	Block memory registers
-	 *
-	 *	(Bad practice: The constant for the size should be a `define).
 	 */
-	reg [31:0]		data_block[0:1023];
+	reg [31:0]		data_block[0:`DATA_BLOCK_N_WORDS-1];
 
 	/*
 	 *	wire assignments
 	 */
-	wire [9:0]		addr_buf_block_addr;
+	wire [9:0]		addr_buf_word_index;
 	wire [1:0]		addr_buf_byte_offset;
 
 	wire [31:0]		replacement_word;
 
-	assign			addr_buf_block_addr	= addr_buf[11:2];
+	assign			addr_buf_word_index	= addr_buf[11:2];
 	assign			addr_buf_byte_offset	= addr_buf[1:0];
 
 	/*
@@ -229,8 +227,8 @@ module data_mem (clk, addr, write_data, memwrite, memread, sign_mask, read_data,
 	 *	LED register interfacing with I/O
 	 */
 	always @(posedge clk) begin
-		if(memwrite == 1'b1 && addr == 32'h2000) begin
-			led_reg <= write_data;
+		if(memwrite == 1'b1 && addr == `LED_REG_MEMORY_ADDRESS) begin
+			led_reg <= write_data[7:0];
 		end
 	end
 
@@ -256,9 +254,8 @@ module data_mem (clk, addr, write_data, memwrite, memread, sign_mask, read_data,
 			READ_BUFFER: begin
 				/*
 				 *	Subtract out the size of the instruction memory.
-				 *	(Bad practice: The constant should be a `define).
 				 */
-				word_buf <= data_block[addr_buf_block_addr - 32'h1000];
+				word_buf <= data_block[addr_buf_word_index - `MEMORY_MAX_INSNS];
 				if(memread_buf==1'b1) begin
 					state <= READ;
 				end
@@ -278,9 +275,8 @@ module data_mem (clk, addr, write_data, memwrite, memread, sign_mask, read_data,
 
 				/*
 				 *	Subtract out the size of the instruction memory.
-				 *	(Bad practice: The constant should be a `define).
 				 */
-				data_block[addr_buf_block_addr - 32'h1000] <= replacement_word;
+				data_block[addr_buf_word_index - `MEMORY_MAX_INSNS] <= replacement_word;
 				state <= IDLE;
 			end
 
