@@ -46,6 +46,8 @@ module sign_mask_gen(func3, sign_mask);
 	input [2:0]	func3; // Bit 2 is high to indicate an unsigned operation; Bits 1 and 0 indicate the width.
 	output [3:1]	sign_mask;
 
+	reg [2:1] mask;
+
 	/*
 	 *	sign - for LBU and LHU the sign bit is 0, indicating read data should be zero extended, otherwise sign extended
 	 *	mask - for determining if the load/store operation is on word, halfword or byte
@@ -58,7 +60,10 @@ module sign_mask_gen(func3, sign_mask);
 	// 2'b10  3'b111 // word
 	// 2'b11  X // should not happen for loads/stores
 
-	assign sign_mask[3] = ~func3[2];
-	assign sign_mask[2] = func3[1];
-	assign sign_mask[1] = func3[1] | func3[0];
+	always @(*) begin
+		mask[2] <= func3[1];
+		mask[1] <= func3[1] | func3[0];
+	end
+
+	assign sign_mask = {~func3[2], mask};
 endmodule
