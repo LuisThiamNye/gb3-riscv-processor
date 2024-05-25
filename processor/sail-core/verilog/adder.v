@@ -45,10 +45,11 @@
 
 
 
-module adder(input1, input2, out, clk);
+module adder(input1, input2, out, clk, enable);
 	input [31:0]	input1;
 	input [31:0]	input2;
 	input			clk;
+	input 		enable;
 	output [31:0]	out;
 
 	SB_MAC16 dsp_adder(
@@ -58,12 +59,12 @@ module adder(input1, input2, out, clk);
 		.D(input2[15:0]),
 		.O(out),
 		.CLK(clk),
-		.CE(1'b1),
+		.CE(enable),
 		.IRSTTOP(1'b0),
 		.IRSTBOT(1'b0),
 		.ORSTTOP(1'b0),
 		.ORSTBOT(1'b0),
-		.AHOLD(1'b0), // All 0 
+		.AHOLD(1'b0), // All 0 for loading
 		.BHOLD(1'b0),
 		.CHOLD(1'b0),
 		.DHOLD(1'b0),
@@ -75,13 +76,13 @@ module adder(input1, input2, out, clk);
 		.ADDSUBBOT(1'b0), // 0 = add
 		.CO(),
 		.CI(1'b0),
-		.ACCUMCI(1'b0),
+		.ACCUMCI(1'b0), // Cascaded accumulator carry input
 		.ACCUMCO(),
 		.SIGNEXTIN(1'b0),
 		.SIGNEXTOUT()
 	);
 
-	// add_sub_32_bypassed_unsigned as in SBTICETechnologyLibrary201701.pdf
+	// add_sub_32_bypassed_unsigned as in SBTICETechnologyLibrary201701.pdf, page 142
 
 	defparam dsp_adder.NEG_TRIGGER = 1'b0; // Rising edge
 	defparam dsp_adder.C_REG = 1'b0;
@@ -97,7 +98,7 @@ module adder(input1, input2, out, clk);
 	defparam dsp_adder.TOPOUTPUT_SELECT = 2'b00;
 	defparam dsp_adder.TOPADDSUB_LOWERINPUT = 2'b00; // Input A
 	defparam dsp_adder.TOPADDSUB_UPPERINPUT = 1'b1; // Input C
-	defparam dsp_adder.TOPADDSUB_CARRYSELECT = 2'b10; // Cascaade ACCUMOUT.
+	defparam dsp_adder.TOPADDSUB_CARRYSELECT = 2'b10; // Cascade ACCUMOUT.
 	defparam dsp_adder.BOTOUTPUT_SELECT = 2'b00;
 	defparam dsp_adder.BOTADDSUB_LOWERINPUT = 2'b00; // Input B
 	defparam dsp_adder.BOTADDSUB_UPPERINPUT = 1'b1; // Input D
@@ -109,10 +110,11 @@ module adder(input1, input2, out, clk);
 endmodule
 
 
-module difference(input1, input2, out, clk);
+module difference(input1, input2, out, clk, enable);
 	input [31:0]	input1;
 	input [31:0]	input2;
 	input			clk;
+	input			enable;
 	output [31:0]	out;
 
 	SB_MAC16 dsp_difference(
@@ -122,12 +124,12 @@ module difference(input1, input2, out, clk);
         .D(input2[15:0]),
         .O(out),
         .CLK(clk),
-        .CE(1'b1),
+        .CE(enable),
         .IRSTTOP(1'b0),
         .IRSTBOT(1'b0),
         .ORSTTOP(1'b0),
         .ORSTBOT(1'b0),
-        .AHOLD(1'b0), // All 0 
+        .AHOLD(1'b0), // All 0 for loading
         .BHOLD(1'b0),
         .CHOLD(1'b0),
         .DHOLD(1'b0),
@@ -161,7 +163,7 @@ module difference(input1, input2, out, clk);
 	defparam dsp_difference.TOPOUTPUT_SELECT = 2'b00;
 	defparam dsp_difference.TOPADDSUB_LOWERINPUT = 2'b00; // Input A
 	defparam dsp_difference.TOPADDSUB_UPPERINPUT = 1'b1; // Input C
-	defparam dsp_difference.TOPADDSUB_CARRYSELECT = 2'b10; // Cascaade ACCUMOUT.
+	defparam dsp_difference.TOPADDSUB_CARRYSELECT = 2'b10; // Cascade ACCUMOUT.
 	defparam dsp_difference.BOTOUTPUT_SELECT = 2'b00;
 	defparam dsp_difference.BOTADDSUB_LOWERINPUT = 2'b00; // Input B
 	defparam dsp_difference.BOTADDSUB_UPPERINPUT = 1'b1; // Input D

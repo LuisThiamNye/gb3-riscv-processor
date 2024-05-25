@@ -83,14 +83,16 @@ module alu(ALUctl, A, B, ALUOut, Branch_Enable, clk);
 		.input1(A),
 		.input2(B),
 		.out(dsp_adder_out),
-		.clk(clk)
+		.clk(clk),
+		.enable(ALUctl[3:0] == `kSAIL_MICROARCHITECTURE_ALUCTL_3to0_ADD)
 	);
 
 	difference dsp_difference(
 		.input1(A),
 		.input2(B),
 		.out(dsp_difference_out),
-		.clk(clk)
+		.clk(clk),
+		.enable(ALUctl[3:0] == `kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SUB)
 	);
 
 	always @(ALUctl, A, B) begin
