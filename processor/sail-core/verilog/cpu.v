@@ -186,8 +186,7 @@ module cpu(
 			.input1(32'b100),
 			.input2(pc_out),
 			.out(pc_adder_out),
-			.clk(clk),
-			.enable(1'b1)
+			.clk(clk)
 		);
 
 	program_counter PC(
@@ -337,8 +336,7 @@ module cpu(
 			.input1(addr_adder_mux_out),
 			.input2(id_ex_out[139:108]),
 			.out(addr_adder_sum),
-			.clk(clk),
-			.enable(1'b1)
+			.clk(clk)
 		);
 
 	mux2to1 alu_mux(

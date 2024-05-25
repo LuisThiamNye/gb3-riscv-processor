@@ -45,11 +45,10 @@
 
 
 
-module adder(input1, input2, out, clk, enable);
+module adder(input1, input2, out, clk);
 	input [31:0]	input1;
 	input [31:0]	input2;
 	input			clk;
-	input 		enable;
 	output [31:0]	out;
 
 	SB_MAC16 dsp_adder(
@@ -59,7 +58,6 @@ module adder(input1, input2, out, clk, enable);
 		.D(input2[15:0]),
 		.O(out),
 		.CLK(clk),
-		.CE(enable),
 		.IRSTTOP(1'b0),
 		.IRSTBOT(1'b0),
 		.ORSTTOP(1'b0),
@@ -98,7 +96,7 @@ module adder(input1, input2, out, clk, enable);
 	defparam dsp_adder.TOPOUTPUT_SELECT = 2'b00;
 	defparam dsp_adder.TOPADDSUB_LOWERINPUT = 2'b00; // Input A
 	defparam dsp_adder.TOPADDSUB_UPPERINPUT = 1'b1; // Input C
-	defparam dsp_adder.TOPADDSUB_CARRYSELECT = 2'b10; // Cascade ACCUMOUT.
+	defparam dsp_adder.TOPADDSUB_CARRYSELECT = 2'b10; // Cascade ACCUMOUT from lower adder/subtractor.
 	defparam dsp_adder.BOTOUTPUT_SELECT = 2'b00;
 	defparam dsp_adder.BOTADDSUB_LOWERINPUT = 2'b00; // Input B
 	defparam dsp_adder.BOTADDSUB_UPPERINPUT = 1'b1; // Input D
@@ -110,42 +108,40 @@ module adder(input1, input2, out, clk, enable);
 endmodule
 
 
-module difference(input1, input2, out, clk, enable);
+module difference(input1, input2, out, clk);
 	input [31:0]	input1;
 	input [31:0]	input2;
 	input			clk;
-	input			enable;
 	output [31:0]	out;
 
 	SB_MAC16 dsp_difference(
-        .A(input1[31:16]),
-        .B(input1[15:0]),
-        .C(input2[31:16]),
-        .D(input2[15:0]),
-        .O(out),
-        .CLK(clk),
-        .CE(enable),
-        .IRSTTOP(1'b0),
-        .IRSTBOT(1'b0),
-        .ORSTTOP(1'b0),
-        .ORSTBOT(1'b0),
-        .AHOLD(1'b0), // All 0 for loading
-        .BHOLD(1'b0),
-        .CHOLD(1'b0),
-        .DHOLD(1'b0),
-        .OHOLDTOP(1'b0),
-        .OHOLDBOT(1'b0),
-        .OLOADTOP(1'b0),
-        .OLOADBOT(1'b0),
-        .ADDSUBTOP(1'b1), // 1 = subtract
-        .ADDSUBBOT(1'b1), // 1 = subtract
-        .CO(),
-        .CI(1'b0),
-        .ACCUMCI(1'b0),
-        .ACCUMCO(),
-        .SIGNEXTIN(1'b0),
-        .SIGNEXTOUT()
-    );
+		.A(input1[31:16]),
+		.B(input1[15:0]),
+		.C(input2[31:16]),
+		.D(input2[15:0]),
+		.O(out),
+		.CLK(clk),
+		.IRSTTOP(1'b0),
+		.IRSTBOT(1'b0),
+		.ORSTTOP(1'b0),
+		.ORSTBOT(1'b0),
+		.AHOLD(1'b0), // All 0 for loading
+		.BHOLD(1'b0),
+		.CHOLD(1'b0),
+		.DHOLD(1'b0),
+		.OHOLDTOP(1'b0),
+		.OHOLDBOT(1'b0),
+		.OLOADTOP(1'b0),
+		.OLOADBOT(1'b0),
+		.ADDSUBTOP(1'b1), // 1 = subtract
+		.ADDSUBBOT(1'b1), // 1 = subtract
+		.CO(),
+		.CI(1'b0),
+		.ACCUMCI(1'b0),
+		.ACCUMCO(),
+		.SIGNEXTIN(1'b0),
+		.SIGNEXTOUT()
+	);
 
 	// Exactly the same parameters as the adder.
 
@@ -163,7 +159,7 @@ module difference(input1, input2, out, clk, enable);
 	defparam dsp_difference.TOPOUTPUT_SELECT = 2'b00;
 	defparam dsp_difference.TOPADDSUB_LOWERINPUT = 2'b00; // Input A
 	defparam dsp_difference.TOPADDSUB_UPPERINPUT = 1'b1; // Input C
-	defparam dsp_difference.TOPADDSUB_CARRYSELECT = 2'b10; // Cascade ACCUMOUT.
+	defparam dsp_difference.TOPADDSUB_CARRYSELECT = 2'b10; // Cascade ACCUMOUT from lower adder/subtractor.
 	defparam dsp_difference.BOTOUTPUT_SELECT = 2'b00;
 	defparam dsp_difference.BOTADDSUB_LOWERINPUT = 2'b00; // Input B
 	defparam dsp_difference.BOTADDSUB_UPPERINPUT = 1'b1; // Input D
