@@ -77,11 +77,19 @@ module alu(ALUctl, A, B, ALUOut, Branch_Enable, clk);
 	end
 
 	wire [31:0] dsp_adder_out;
+	wire [31:0] dsp_difference_out;
 
 	adder dsp_adder(
 		.input1(A),
 		.input2(B),
 		.out(dsp_adder_out),
+		.clk(clk)
+	);
+
+	difference dsp_difference(
+		.input1(A),
+		.input2(B),
+		.out(dsp_difference_out),
 		.clk(clk)
 	);
 
@@ -105,7 +113,7 @@ module alu(ALUctl, A, B, ALUOut, Branch_Enable, clk);
 			/*
 			 *	SUBTRACT (the fields also matches all branches)
 			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SUB:	ALUOut = A - B;
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SUB:	ALUOut = dsp_difference_out;
 
 			/*
 			 *	SLT (the fields also matches all the other SLT variants)
