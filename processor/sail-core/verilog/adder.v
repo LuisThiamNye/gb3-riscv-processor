@@ -52,7 +52,7 @@ module adder(input1, input2, out, clk);
 	output [31:0]	out;
 
 	SB_MAC16 dsp_adder(
-		.A(input1[31:16]),
+		.A(input1[31:16]), // TODO is this right?
 		.B(input1[15:0]),
 		.C(input2[31:16]),
 		.D(input2[15:0]),
@@ -81,6 +81,8 @@ module adder(input1, input2, out, clk);
 		.SIGNEXTOUT()
 	);
 
+	// add_sub_32_bypassed_unsigned as in SBTICETechnologyLibrary201701.pdf
+
 	defparam dsp_adder.NEG_TRIGGER = 1'b0; // Rising edge
 	defparam dsp_adder.C_REG = 1'b0;
 	defparam dsp_adder.A_REG = 1'b0;
@@ -92,15 +94,15 @@ module adder(input1, input2, out, clk);
 	defparam dsp_adder.PIPELINE_16x16_MULT_REG1 = 1'b0;
 	defparam dsp_adder.PIPELINE_16x16_MULT_REG2 = 1'b0;
 
-	defparam dsp_adder.TOPOUTPUT_SELECT = 2'b01; // Accumulate register output at O[31:16]
-	defparam dsp_adder.TOPADDSUB_LOWERINPUT = 2'b00;
-	defparam dsp_adder.TOPADDSUB_UPPERINPUT = 1'b0;
-	defparam dsp_adder.TOPADDSUB_CARRYSELECT = 2'b00;
-	defparam dsp_adder.BOTOUTPUT_SELECT = 2'b01; // Accumulate register output at O[15:0]
-	defparam dsp_adder.BOTADDSUB_LOWERINPUT = 2'b00;
-	defparam dsp_adder.BOTADDSUB_UPPERINPUT = 1'b0;
-	defparam dsp_adder.BOTADDSUB_CARRYSELECT = 2'b00;
-	defparam dsp_adder.MODE_8x8 = 1'b0;
+	defparam dsp_adder.TOPOUTPUT_SELECT = 2'b00;
+	defparam dsp_adder.TOPADDSUB_LOWERINPUT = 2'b00; // Input A
+	defparam dsp_adder.TOPADDSUB_UPPERINPUT = 1'b1; // Input C
+	defparam dsp_adder.TOPADDSUB_CARRYSELECT = 2'b10; // Cascaade ACCUMOUT.
+	defparam dsp_adder.BOTOUTPUT_SELECT = 2'b00;
+	defparam dsp_adder.BOTADDSUB_LOWERINPUT = 2'b00; // Input B
+	defparam dsp_adder.BOTADDSUB_UPPERINPUT = 1'b1; // Input D
+	defparam dsp_adder.BOTADDSUB_CARRYSELECT = 2'b00; // Constant 0
+	defparam dsp_adder.MODE_8x8 = 1'b1;
 
 	defparam dsp_adder.A_SIGNED = 1'b0;
 	defparam dsp_adder.B_SIGNED = 1'b0;
@@ -143,7 +145,9 @@ module difference(input1, input2, out, clk);
         .SIGNEXTOUT()
     );
 
-	defparam dsp_difference.NEG_TRIGGER = 1'b0; // Rising Edge
+	// Exactly the same parameters as the adder.
+
+	defparam dsp_difference.NEG_TRIGGER = 1'b0; // Rising edge
 	defparam dsp_difference.C_REG = 1'b0;
 	defparam dsp_difference.A_REG = 1'b0;
 	defparam dsp_difference.B_REG = 1'b0;
@@ -154,15 +158,15 @@ module difference(input1, input2, out, clk);
 	defparam dsp_difference.PIPELINE_16x16_MULT_REG1 = 1'b0;
 	defparam dsp_difference.PIPELINE_16x16_MULT_REG2 = 1'b0;
 
-	defparam dsp_difference.TOPOUTPUT_SELECT = 2'b01; // accum register output at O[31:16]
-	defparam dsp_difference.TOPADDSUB_LOWERINPUT = 2'b00;
-	defparam dsp_difference.TOPADDSUB_UPPERINPUT = 1'b0;
-	defparam dsp_difference.TOPADDSUB_CARRYSELECT = 2'b00;
-	defparam dsp_difference.BOTOUTPUT_SELECT = 2'b01; // accum regsiter output at O[15:0]
-	defparam dsp_difference.BOTADDSUB_LOWERINPUT = 2'b00;
-	defparam dsp_difference.BOTADDSUB_UPPERINPUT = 1'b0;
-	defparam dsp_difference.BOTADDSUB_CARRYSELECT = 2'b00;
-	defparam dsp_difference.MODE_8x8 = 1'b0;
+	defparam dsp_difference.TOPOUTPUT_SELECT = 2'b00;
+	defparam dsp_difference.TOPADDSUB_LOWERINPUT = 2'b00; // Input A
+	defparam dsp_difference.TOPADDSUB_UPPERINPUT = 1'b1; // Input C
+	defparam dsp_difference.TOPADDSUB_CARRYSELECT = 2'b10; // Cascaade ACCUMOUT.
+	defparam dsp_difference.BOTOUTPUT_SELECT = 2'b00;
+	defparam dsp_difference.BOTADDSUB_LOWERINPUT = 2'b00; // Input B
+	defparam dsp_difference.BOTADDSUB_UPPERINPUT = 1'b1; // Input D
+	defparam dsp_difference.BOTADDSUB_CARRYSELECT = 2'b00; // Constant 0
+	defparam dsp_difference.MODE_8x8 = 1'b1;
 
 	defparam dsp_difference.A_SIGNED = 1'b0;
 	defparam dsp_difference.B_SIGNED = 1'b0;
