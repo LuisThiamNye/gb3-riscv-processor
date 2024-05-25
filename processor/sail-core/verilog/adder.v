@@ -52,10 +52,10 @@ module adder(input1, input2, out, clk);
 	output [31:0]	out;
 
 	SB_MAC16 dsp_adder(
-		.A(input1[31:16]), // TODO is this right?
-		.B(input1[15:0]),
-		.C(input2[31:16]),
-		.D(input2[15:0]),
+		.C(input1[31:16]),
+		.D(input1[15:0]),
+		.A(input2[31:16]),
+		.B(input2[15:0]),
 		.O(out),
 		.CLK(clk),
 		.IRSTTOP(1'b0),
@@ -115,10 +115,10 @@ module difference(input1, input2, out, clk);
 	output [31:0]	out;
 
 	SB_MAC16 dsp_difference(
-		.A(input1[31:16]),
-		.B(input1[15:0]),
-		.C(input2[31:16]),
-		.D(input2[15:0]),
+		.C(input1[31:16]),
+		.D(input1[15:0]),
+		.A(input2[31:16]),
+		.B(input2[15:0]),
 		.O(out),
 		.CLK(clk),
 		.IRSTTOP(1'b0),
