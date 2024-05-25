@@ -86,13 +86,6 @@ module alu(ALUctl, A, B, ALUOut, Branch_Enable, clk);
 		.clk(clk)
 	);
 
-	difference dsp_difference(
-		.input1(A),
-		.input2(B),
-		.out(dsp_difference_out),
-		.clk(clk)
-	);
-
 	always @(ALUctl, A, B) begin
 		case (ALUctl[3:0])
 			/*
@@ -113,7 +106,7 @@ module alu(ALUctl, A, B, ALUOut, Branch_Enable, clk);
 			/*
 			 *	SUBTRACT (the fields also matches all branches)
 			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SUB:	ALUOut = dsp_difference_out;
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SUB:	ALUOut = A - B;
 
 			/*
 			 *	SLT (the fields also matches all the other SLT variants)
