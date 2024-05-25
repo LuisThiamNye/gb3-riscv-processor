@@ -54,10 +54,11 @@
  *	field is only unique across the instructions that are actually
  *	fed to the ALU.
  */
-module alu(ALUctl, A, B, ALUOut, Branch_Enable);
+module alu(ALUctl, A, B, ALUOut, Branch_Enable, clk);
 	input [6:0]		ALUctl;
 	input [31:0]		A;
 	input [31:0]		B;
+	input 				clk;
 	output reg [31:0]	ALUOut;
 	output reg		Branch_Enable;
 
@@ -75,6 +76,15 @@ module alu(ALUctl, A, B, ALUOut, Branch_Enable);
 		Branch_Enable = 1'b0;
 	end
 
+	wire [31:0] dsp_adder_out;
+
+	adder dsp_adder(
+		.input1(A),
+		.input2(B),
+		.out(dsp_adder_out),
+		.clk(clk)
+	);
+
 	always @(ALUctl, A, B) begin
 		case (ALUctl[3:0])
 			/*
@@ -90,7 +100,7 @@ module alu(ALUctl, A, B, ALUOut, Branch_Enable);
 			/*
 			 *	ADD (the fields also match AUIPC, all loads, all stores, and ADDI)
 			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_ADD:	ALUOut = A + B;
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_ADD:	ALUOut = dsp_adder_out;
 
 			/*
 			 *	SUBTRACT (the fields also matches all branches)

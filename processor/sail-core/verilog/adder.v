@@ -45,10 +45,63 @@
 
 
 
-module adder(input1, input2, out);
+module adder(input1, input2, out, clk);
 	input [31:0]	input1;
 	input [31:0]	input2;
+	input			clk;
 	output [31:0]	out;
 
-	assign		out = input1 + input2;
+	SB_MAC16 dsp_adder(
+		.A(input1[31:16]),
+		.B(input1[15:0]),
+		.C(input2[31:16]),
+		.D(input2[15:0]),
+		.O(out),
+		.CLK(clk),
+		.CE(1'b1),
+		.IRSTTOP(1'b0),
+		.IRSTBOT(1'b0),
+		.ORSTTOP(1'b0),
+		.ORSTBOT(1'b0),
+		.AHOLD(1'b0), // All 0 
+		.BHOLD(1'b0),
+		.CHOLD(1'b0),
+		.DHOLD(1'b0),
+		.OHOLDTOP(1'b0),
+		.OHOLDBOT(1'b0),
+		.OLOADTOP(1'b0),
+		.OLOADBOT(1'b0),
+		.ADDSUBTOP(1'b0), // 0 = add
+		.ADDSUBBOT(1'b0), // 0 = add
+		.CO(),
+		.CI(1'b0),
+		.ACCUMCI(1'b0),
+		.ACCUMCO(),
+		.SIGNEXTIN(1'b0),
+		.SIGNEXTOUT()
+	);
+
+	defparam dsp_adder.NEG_TRIGGER = 1'b0; // Rising edge
+	defparam dsp_adder.C_REG = 1'b0;
+	defparam dsp_adder.A_REG = 1'b0;
+	defparam dsp_adder.B_REG = 1'b0;
+	defparam dsp_adder.D_REG = 1'b0;
+
+	defparam dsp_adder.TOP_8x8_MULT_REG = 1'b0;
+	defparam dsp_adder.BOT_8x8_MULT_REG = 1'b0;
+	defparam dsp_adder.PIPELINE_16x16_MULT_REG1 = 1'b0;
+	defparam dsp_adder.PIPELINE_16x16_MULT_REG2 = 1'b0;
+
+	defparam dsp_adder.TOPOUTPUT_SELECT = 2'b01; // Accumulate register output at O[31:16]
+	defparam dsp_adder.TOPADDSUB_LOWERINPUT = 2'b00;
+	defparam dsp_adder.TOPADDSUB_UPPERINPUT = 1'b0;
+	defparam dsp_adder.TOPADDSUB_CARRYSELECT = 2'b00;
+	defparam dsp_adder.BOTOUTPUT_SELECT = 2'b01; // Accumulate register output at O[15:0]
+	defparam dsp_adder.BOTADDSUB_LOWERINPUT = 2'b00;
+	defparam dsp_adder.BOTADDSUB_UPPERINPUT = 1'b0;
+	defparam dsp_adder.BOTADDSUB_CARRYSELECT = 2'b00;
+	defparam dsp_adder.MODE_8x8 = 1'b0;
+
+	defparam dsp_adder.A_SIGNED = 1'b0;
+	defparam dsp_adder.B_SIGNED = 1'b0;
 endmodule

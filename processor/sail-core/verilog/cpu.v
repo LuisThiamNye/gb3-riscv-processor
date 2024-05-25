@@ -185,7 +185,8 @@ module cpu(
 	adder pc_adder(
 			.input1(32'b100),
 			.input2(pc_out),
-			.out(pc_adder_out)
+			.out(pc_adder_out),
+			.clk(clk)
 		);
 
 	program_counter PC(
@@ -334,7 +335,8 @@ module cpu(
 	adder addr_adder(
 			.input1(addr_adder_mux_out),
 			.input2(id_ex_out[139:108]),
-			.out(addr_adder_sum)
+			.out(addr_adder_sum),
+			.clk(clk)
 		);
 
 	mux2to1 alu_mux(
@@ -349,7 +351,8 @@ module cpu(
 			.A(wb_fwd1_mux_out),
 			.B(alu_mux_out),
 			.ALUOut(alu_result),
-			.Branch_Enable(alu_branch_enable)
+			.Branch_Enable(alu_branch_enable),
+			.clk(clk)
 		);
 
 	mux2to1 lui_mux(
