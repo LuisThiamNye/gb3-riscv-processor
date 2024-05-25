@@ -34,7 +34,7 @@ if action == "sf":
 	write_entire_file("run.m", s)
 	os.system("sf run.m")
 
-elif action == "c":
+elif action == None:
 	mf = read_entire_file("Makefile.template")
 	write_entire_file(build_dir+"/Makefile", mf)
 	env = {"PROGRAM": prog_name, "PROGRAM-SF": prog_name+"-sf", "PATH": os.environ["PATH"]}
