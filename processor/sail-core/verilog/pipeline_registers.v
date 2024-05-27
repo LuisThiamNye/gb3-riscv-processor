@@ -42,7 +42,11 @@
 
 
 
-/* IF/ID pipeline registers */ 
+/* IF/ID pipeline registers
+ *
+ * [63:32] - 32-bit: instruction read from memory
+ * [31:0] - 32-bit: address from program counter
+ */
 module if_id (clk, data_in, data_out);
 	input			clk;
 	input [63:0]		data_in;
@@ -68,7 +72,22 @@ endmodule
 
 
 
-/* ID/EX pipeline registers */ 
+/* ID/EX pipeline registers
+ *
+ * [177:166] - 12-bit: bits 31-20 of instruction
+ * [165:161] - 5-bit: bits 4-0 of RegB_AddrFwdFlush_mux_out
+ * [160:156] - 5-bit: bits 4-0 of RegA_AddrFwdFlush_mux_out
+ * [155:151] - 5-bit: bits 11-7 of instruction
+ * [150:147] - 4-bit: data mem sign mask
+ * [146:140] - 7-bit: ALU control
+ * [139:108] - 32-bit: immediate generator output
+ * [107:76] - 32-bit: RegB_mux_out
+ * [75:44] - 32-bit: RegA_mux_out
+ * [43:12] - 32-bit: address from program counter
+ * [11:8] - 4-bit: bits 10-7 of control unit mux out
+ * [7] - 1-bit: branch prediction
+ * [6:0] - 7-bit: bits 6-0 of control unit mux out
+ */
 module id_ex (clk, data_in, data_out);
 	input			clk;
 	input [177:0]		data_in;
@@ -95,7 +114,19 @@ endmodule
 
 
 
-/* EX/MEM pipeline registers */ 
+/* EX/MEM pipeline registers
+ *
+ * [154:143] - 12-bit: bits 31-20 of instruction
+ * [142:138] - 5-bit: bits 11-7 of instruction
+ * [137:106] - 32-bit: wb_fw2_mux_out
+ * [105:74] - 32-bit: lui_result
+ * [73] - 1-bit: ALU branch enable
+ * [72:41] - 32-bit: Address adder sum
+ * [40:9] - 32-bit: address from program counter
+ * [8] - 1-bit: bit7 of control unit mux out
+ * [7] - 1-bit: branch prediction
+ * [6:0] - 7-bit: bits 6-0 of control unit mux out
+ */
 module ex_mem (clk, data_in, data_out);
 	input			clk;
 	input [154:0]		data_in;
@@ -122,7 +153,15 @@ endmodule
 
 
 
-/* MEM/WB pipeline registers */ 
+/* MEM/WB pipeline registers
+ *
+ * [116:105] - 12-bit: bits 31-20 of instruction
+ * [104:100] - 5-bit: bits 11-7 of instruction
+ * [99:68] - 32-bit: data_mem_out
+ * [67:36] - 32-bit: mem_csrr_mux_out
+ * [35:4] - 32-bit: lui_result
+ * [3:0] - 4-bit: bits 3-0 of control unit mux out
+ */
 module mem_wb (clk, data_in, data_out);
 	input			clk;
 	input [116:0]		data_in;
