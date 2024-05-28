@@ -36,9 +36,7 @@
 
 
 
-/*
- *			The ALUCTL bit patterns: all bits
- */
+// The ALUCTL bit patterns: all bits
 `define kSAIL_MICROARCHITECTURE_ALUCTL_6to0_LUI			7'b0000000
 `define kSAIL_MICROARCHITECTURE_ALUCTL_6to0_AUIPC		7'b0000010
 `define kSAIL_MICROARCHITECTURE_ALUCTL_6to0_JAL			7'b0001111
@@ -82,10 +80,7 @@
 `define kSAIL_MICROARCHITECTURE_ALUCTL_6to0_ILLEGAL		7'b0001111
 
 
-
-/*
- *	The ALUCTL bit patterns: used for determining which arithmetic operation to perform in alu.v
- */
+// The ALUCTL bit patterns: used for determining which arithmetic operation to perform in alu.v
 `define kSAIL_MICROARCHITECTURE_ALUCTL_3to0_LUI			4'b0000
 `define kSAIL_MICROARCHITECTURE_ALUCTL_3to0_AUIPC		4'b0010
 `define kSAIL_MICROARCHITECTURE_ALUCTL_3to0_JAL			4'b1111
@@ -129,10 +124,7 @@
 `define kSAIL_MICROARCHITECTURE_ALUCTL_3to0_ILLEGAL		4'b1111
 
 
-
-/*
- *	The ALUCTL bit patterns: used for determining branch type in alu.v
- */
+// The ALUCTL bit patterns: used for determining branch type in alu.v
 `define kSAIL_MICROARCHITECTURE_ALUCTL_6to4_LUI			3'b000
 `define kSAIL_MICROARCHITECTURE_ALUCTL_6to4_AUIPC		3'b000
 `define kSAIL_MICROARCHITECTURE_ALUCTL_6to4_JAL			3'b000
@@ -176,14 +168,13 @@
 `define kSAIL_MICROARCHITECTURE_ALUCTL_6to4_ILLEGAL		3'b000
 
 
-
 /*
- *	Low-order three bits of the FuncCode microarchtectural 4-bit field
- *
- *	Relation to the funct7 and funct3 fields of RISC-V ISA: FuncCode is
- *	funct3 with bit 5 of the funct7 (the only bit that changes in the
- *	RV32I isa) added on as the MSB.
- */
+	Low-order three bits of the FuncCode microarchtectural 4-bit field
+
+	Relation to the funct7 and funct3 fields of RISC-V ISA: FuncCode is
+	funct3 with bit 5 of the funct7 (the only bit that changes in the
+	RV32I isa) added on as the MSB.
+*/
 `define kRV32I_INSTRUCTION_FUNCCODE_2to0_BEQ			3'b000
 `define kRV32I_INSTRUCTION_FUNCCODE_2to0_BNE			3'b001
 `define kRV32I_INSTRUCTION_FUNCCODE_2to0_BLT			3'b100
@@ -213,14 +204,13 @@
 `define kRV32I_INSTRUCTION_FUNCCODE_2to0_AND			3'b111
 
 
-
 /*
- *	Low-order two bits of the FuncCode microarchtectural 4-bit field
- *
- *	Relation to the funct7 and funct3 fields of RISC-V ISA: FuncCode is
- *	funct3 with bit 5 of the funct7 (the only bit that changes in the
- *	RV32I isa) added on as the MSB.
- */
+Low-order two bits of the FuncCode microarchtectural 4-bit field
+
+Relation to the funct7 and funct3 fields of RISC-V ISA: FuncCode is
+funct3 with bit 5 of the funct7 (the only bit that changes in the
+RV32I isa) added on as the MSB.
+*/
 `define kRV32I_INSTRUCTION_FUNCCODE_1to0_CSRRW			2'b01
 `define kRV32I_INSTRUCTION_FUNCCODE_1to0_CSRRS			2'b10
 `define kRV32I_INSTRUCTION_FUNCCODE_1to0_CSRRC			2'b11

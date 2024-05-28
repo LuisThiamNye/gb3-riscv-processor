@@ -35,44 +35,26 @@
 */
 
 
-/*
- *	top.v
- *
- *	Top level entity, linking cpu with data and instruction memory.
- */
-
-module top (led);
-	output [7:0]	led;
-
+// Top level entity, linking cpu with data and instruction memory.
+module top (output [7:0] led);
 	wire		clk_proc;
 	wire		data_clk_stall;
 	
 	wire		clk;
-	reg		ENCLKHF		= 1'b1;	// Plock enable
+	reg		ENCLKHF		= 1'b1;	// Clock enable
 	reg		CLKHF_POWERUP	= 1'b1;	// Power up the HFOSC circuit
 
-`ifdef MEASURE_CLOCK
-	reg my_LEDstatus = 1;
-	reg [31:0] my_count = 0;
-	wire [7:0] nothingness_wire;
-`endif
-
-
-	/*
-	 *	Use the iCE40's hard primitive for the clock source.
-	 * We can divide by 1, 2, 4, or 8.
-	 */
+	// We use the iCE40's hard primitive for the clock source.
+	// We can divide by 1, 2, 4, or 8.
 	SB_HFOSC #(.CLKHF_DIV("0b10")) OSCInst0 (
 		.CLKHFEN(ENCLKHF),
 		.CLKHFPU(CLKHF_POWERUP),
 		.CLKHF(clk)
 	);
 
-	/*
-	 *	Memory interface
-	 */
-	wire[31:0]	inst_in;
-	wire[31:0]	inst_out;
+	// Memory interface
+	wire[31:0]	insn_in;
+	wire[31:0]	insn_out;
 	wire[31:0]	data_out;
 	wire[31:0]	data_addr;
 	wire[31:0]	data_WrData;
@@ -80,11 +62,10 @@ module top (led);
 	wire		data_memread;
 	wire[3:0]	data_sign_mask;
 
-
-	cpu processor(
+	Cpu processor(
 		.clk(clk_proc),
-		.inst_mem_in(inst_in),
-		.inst_mem_out(inst_out),
+		.insn_mem_in(insn_in),
+		.insn_mem_out(insn_out),
 		.data_mem_out(data_out),
 		.data_mem_addr(data_addr),
 		.data_mem_WrData(data_WrData),
@@ -93,43 +74,23 @@ module top (led);
 		.data_mem_sign_mask(data_sign_mask)
 	);
 
-	instruction_memory inst_mem( 
-		.addr(inst_in), 
-		.out(inst_out),
+	Instruction_Memory insn_mem( 
+		.addr(insn_in), 
+		.out(insn_out),
 		.clk(clk_proc)
 	);
 
-	data_mem data_mem_inst(
-			.clk(clk),
-			.addr(data_addr),
-			.write_data(data_WrData),
-			.memwrite(data_memwrite), 
-			.memread(data_memread), 
-			.read_data(data_out),
-			.sign_mask(data_sign_mask),
-`ifdef MEASURE_CLOCK
-			.led(nothingness_wire),
-`else
-			.led(led),
-`endif
-			.clk_stall(data_clk_stall)
-		);
+	Data_Memory data_mem_inst(
+		.clk(clk),
+		.addr(data_addr),
+		.write_data(data_WrData),
+		.memwrite(data_memwrite), 
+		.memread(data_memread), 
+		.read_data(data_out),
+		.sign_mask(data_sign_mask),
+		.led(led),
+		.clk_stall(data_clk_stall)
+	);
 
 	assign clk_proc = (data_clk_stall) ? 1'b1 : clk;
-
-`ifdef MEASURE_CLOCK
-	always @(posedge clk_proc) begin
-		if (my_count > 600000) begin // 10 Hz
-			my_LEDstatus <= !my_LEDstatus; // 5 Hz
-			my_count <= 0;
-		end
-		else begin
-			my_count <= my_count + 1;
-		end
-	end
-	assign	led[0] = my_LEDstatus;
-	assign	led[1] = my_LEDstatus;
-	assign	led[3] = my_LEDstatus;
-	assign	led[4] = my_LEDstatus;
-`endif
 endmodule

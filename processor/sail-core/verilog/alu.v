@@ -1,79 +1,25 @@
-/*
-	Authored 2018-2019, Ryan Voo.
-
-	All rights reserved.
-	Redistribution and use in source and binary forms, with or without
-	modification, are permitted provided that the following conditions
-	are met:
-
-	*	Redistributions of source code must retain the above
-		copyright notice, this list of conditions and the following
-		disclaimer.
-
-	*	Redistributions in binary form must reproduce the above
-		copyright notice, this list of conditions and the following
-		disclaimer in the documentation and/or other materials
-		provided with the distribution.
-
-	*	Neither the name of the author nor the names of its
-		contributors may be used to endorse or promote products
-		derived from this software without specific prior written
-		permission.
-
-	THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
-	"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-	LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
-	FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
-	COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
-	INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
-	BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-	LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-	CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
-	LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
-	ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
-	POSSIBILITY OF SUCH DAMAGE.
-*/
-
-
-
 `include "../include/rv32i-defines.v"
 `include "../include/sail-core-defines.v"
 
 
-
 /*
- *	Description:
- *
- *		This module implements the ALU for the RV32I.
- */
+	Not all instructions are fed to the ALU. As a result, the alu_ctl
+	field is only unique across the instructions that are actually
+	fed to the ALU.
+*/
+module Alu(
+		input 				clk,
+		input [6:0]		alu_ctl,
+		input [31:0]		A,
+		input [31:0]		B,
 
+		output reg [31:0]	result,
+		output reg			branch_enable,
+	);
 
-
-/*
- *	Not all instructions are fed to the ALU. As a result, the ALUctl
- *	field is only unique across the instructions that are actually
- *	fed to the ALU.
- */
-module alu(ALUctl, A, B, ALUOut, Branch_Enable, clk);
-	input [6:0]		ALUctl;
-	input [31:0]		A;
-	input [31:0]		B;
-	input 				clk;
-	output reg [31:0]	ALUOut;
-	output reg		Branch_Enable;
-
-	/*
-	 *	This uses Yosys's support for nonzero initial values:
-	 *
-	 *		https://github.com/YosysHQ/yosys/commit/0793f1b196df536975a044a4ce53025c81d00c7f
-	 *
-	 *	Rather than using this simulation construct (`initial`),
-	 *	the design should instead use a reset signal going to
-	 *	modules in the design.
-	 */
 	initial begin
-		ALUOut = 32'b0;
-		Branch_Enable = 1'b0;
+		result = 32'b0;
+		branch_enable = 1'b0;
 	end
 
 	wire [31:0] out_add;
@@ -87,33 +33,33 @@ module alu(ALUctl, A, B, ALUOut, Branch_Enable, clk);
 	wire [31:0] out_xor;
 	wire [31:0] out_csrrc;
 
-	adder dsp_adder(
+	Adder adder(
 		.input1(A),
 		.input2(B),
 		.out(out_add),
 		.clk(clk)
 	);
 
-	difference dsp_difference(
+	Subtractor subtractor(
 		.input1(A),
 		.input2(B),
 		.out(out_sub),
 		.clk(clk)
 	);
 
-	alu_op_srl op_srl(
+	Alu_op_srl op_srl(
 		.A(A),
 		.B(B[4:0]),
 		.out(out_srl)
 	);
 
-	alu_op_sra op_sra(
+	Alu_op_sra op_sra(
 		.A(A),
 		.B(B[4:0]),
 		.out(out_sra)
 	);
 
-	alu_op_sll op_sll(
+	Alu_op_sll op_sll(
 		.A(A),
 		.B(B[4:0]),
 		.out(out_sll)
@@ -126,103 +72,77 @@ module alu(ALUctl, A, B, ALUOut, Branch_Enable, clk);
 	assign out_csrrc = (~A) & B;
 
 	always @* begin
-		case (ALUctl[3:0])
-			/*
-			 *	AND (the fields also match ANDI and LUI)
-			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_AND:	ALUOut = out_and;
+		case (alu_ctl[3:0])
+			// AND (the fields also match ANDI and LUI)
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_AND: result = out_and;
 
-			/*
-			 *	OR (the fields also match ORI)
-			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_OR:	ALUOut = out_or;
+			// OR (the fields also match ORI)
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_OR: result = out_or;
 
-			/*
-			 *	ADD (the fields also match AUIPC, all loads, all stores, and ADDI)
-			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_ADD:	ALUOut = out_add;
+			// ADD (the fields also match AUIPC, all loads, all stores, and ADDI)
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_ADD: result = out_add;
 
-			/*
-			 *	SUBTRACT (the fields also matches all branches)
-			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SUB:	ALUOut = out_sub;
+			// SUBTRACT (the fields also matches all branches)
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SUB: result = out_sub;
 
-			/*
-			 *	SLT (the fields also matches all the other SLT variants)
-			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SLT:	ALUOut = out_slt;
+			// SLT (the fields also matches all the other SLT variants)
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SLT: result = out_slt;
 
-			/*
-			 *	SRL (the fields also matches the other SRL variants)
-			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SRL:	ALUOut = out_srl;
+			// SRL (the fields also matches the other SRL variants)
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SRL: result = out_srl;
 
-			/*
-			 *	SRA (the fields also matches the other SRA variants)
-			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SRA:	ALUOut = out_sra;
+			// SRA (the fields also matches the other SRA variants)
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SRA: result = out_sra;
 
-			/*
-			 *	SLL (the fields also match the other SLL variants)
-			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SLL:	ALUOut = out_sll;
+			// SLL (the fields also match the other SLL variants)
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SLL: result = out_sll;
 
-			/*
-			 *	XOR (the fields also match other XOR variants)
-			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_XOR:	ALUOut = out_xor;
+			// XOR (the fields also match other XOR variants)
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_XOR: result = out_xor;
 
-			/*
-			 *	CSRRW  only
-			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_CSRRW:	ALUOut = A;
+			// CSRRW  only
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_CSRRW: result = A;
 
-			/*
-			 *	CSRRS only
-			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_CSRRS:	ALUOut = out_or;
+			// CSRRS only
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_CSRRS: result = out_or;
 
-			/*
-			 *	CSRRC only
-			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_CSRRC:	ALUOut = out_csrrc;
+			// CSRRC only
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_CSRRC: result = out_csrrc;
 
-			/*
-			 *	Should never happen.
-			 */
-			default:					ALUOut = 0;
+			// Should never happen.
+			default: result = 0;
 		endcase
 	end
 
 	always @* begin
-		case (ALUctl[6:4])
-			`kSAIL_MICROARCHITECTURE_ALUCTL_6to4_BEQ:	Branch_Enable = (ALUOut == 0);
-			`kSAIL_MICROARCHITECTURE_ALUCTL_6to4_BNE:	Branch_Enable = !(ALUOut == 0);
-			`kSAIL_MICROARCHITECTURE_ALUCTL_6to4_BLT:	Branch_Enable = ($signed(A) < $signed(B));
-			`kSAIL_MICROARCHITECTURE_ALUCTL_6to4_BGE:	Branch_Enable = ($signed(A) >= $signed(B));
-			`kSAIL_MICROARCHITECTURE_ALUCTL_6to4_BLTU:	Branch_Enable = ($unsigned(A) < $unsigned(B));
-			`kSAIL_MICROARCHITECTURE_ALUCTL_6to4_BGEU:	Branch_Enable = ($unsigned(A) >= $unsigned(B));
+		case (alu_ctl[6:4])
+			`kSAIL_MICROARCHITECTURE_ALUCTL_6to4_BEQ:	branch_enable = (result == 0);
+			`kSAIL_MICROARCHITECTURE_ALUCTL_6to4_BNE:	branch_enable = !(result == 0);
+			`kSAIL_MICROARCHITECTURE_ALUCTL_6to4_BLT:	branch_enable = ($signed(A) < $signed(B));
+			`kSAIL_MICROARCHITECTURE_ALUCTL_6to4_BGE:	branch_enable = ($signed(A) >= $signed(B));
+			`kSAIL_MICROARCHITECTURE_ALUCTL_6to4_BLTU:	branch_enable = ($unsigned(A) < $unsigned(B));
+			`kSAIL_MICROARCHITECTURE_ALUCTL_6to4_BGEU:	branch_enable = ($unsigned(A) >= $unsigned(B));
 
-			default:					Branch_Enable = 1'b0;
+			default: branch_enable = 1'b0;
 		endcase
 	end
 endmodule
 
-module alu_op_srl(
+module Alu_op_srl(
 		input [31:0]	A, input [4:0]	B,
-		output [31:0] out
+		output [31:0] out,
 	);
 	assign out = A >> B;
 endmodule
-module alu_op_sra(
+module Alu_op_sra(
 		input [31:0]	A, input [4:0]	B,
-		output [31:0] out
+		output [31:0] out,
 	);
 	assign out = $signed(A) >>> B;
 endmodule
-module alu_op_sll(
+module Alu_op_sll(
 		input [31:0]	A, input [4:0]	B,
-		output [31:0] out
+		output [31:0] out,
 	);
 	assign out = A << B;
 endmodule
