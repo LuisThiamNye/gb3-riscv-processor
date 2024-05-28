@@ -40,9 +40,10 @@
  *	RISC-V instruction memory
  */
 
-module instruction_memory(addr, out);
+module instruction_memory(addr, out, clk);
 	input [31:0]		addr;
-	output [31:0]		out;
+	input 				clk;
+	output /*reg*/ [31:0]		out;
 
 	/*
 	 *	Size the instruction memory.
@@ -70,5 +71,8 @@ module instruction_memory(addr, out);
 		$readmemh("verilog/program.hex",instruction_memory);
 	end
 
+	// always @(posedge clk) begin
+	// 	out <= instruction_memory[addr[`INSN_INDEX_WIDTH+1:2]];
+	// end
 	assign out = instruction_memory[addr[`INSN_INDEX_WIDTH+1:2]];
 endmodule
