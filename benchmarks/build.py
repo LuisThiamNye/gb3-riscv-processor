@@ -34,12 +34,12 @@ if action == "sf":
 	write_entire_file("run.m", s)
 	os.system("sf run.m")
 
+elif prog_name == "p":
+	subprocess.run("make", cwd="../processor")
+
 elif action == None:
 	mf = read_entire_file("Makefile.template")
 	write_entire_file(build_dir+"/Makefile", mf)
 	env = {"PROGRAM": prog_name, "PROGRAM-SF": prog_name+"-sf", "PATH": os.environ["PATH"]}
 	subprocess.run("make", cwd=build_dir, env=env)
 	subprocess.run(["make", "install"], cwd=build_dir, env=env)
-
-elif prog_name == "p":
-	subprocess.run("make", cwd="../processor")
