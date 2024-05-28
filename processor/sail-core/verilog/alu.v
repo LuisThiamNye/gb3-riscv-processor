@@ -76,69 +76,101 @@ module alu(ALUctl, A, B, ALUOut, Branch_Enable, clk);
 		Branch_Enable = 1'b0;
 	end
 
-	wire [31:0] dsp_adder_out;
-	wire [31:0] dsp_difference_out;
+	wire [31:0] out_add;
+	wire [31:0] out_sub;
+	wire [31:0] out_and;
+	wire [31:0] out_or;
+	wire [31:0] out_slt;
+	wire [31:0] out_srl;
+	wire [31:0] out_sra;
+	wire [31:0] out_sll;
+	wire [31:0] out_xor;
+	wire [31:0] out_csrrc;
 
 	adder dsp_adder(
 		.input1(A),
 		.input2(B),
-		.out(dsp_adder_out),
+		.out(out_add),
 		.clk(clk)
 	);
 
 	difference dsp_difference(
 		.input1(A),
 		.input2(B),
-		.out(dsp_difference_out),
+		.out(out_sub),
 		.clk(clk)
 	);
+
+	alu_op_srl op_srl(
+		.A(A),
+		.B(B[4:0]),
+		.out(out_srl)
+	);
+
+	alu_op_sra op_sra(
+		.A(A),
+		.B(B[4:0]),
+		.out(out_sra)
+	);
+
+	alu_op_sll op_sll(
+		.A(A),
+		.B(B[4:0]),
+		.out(out_sll)
+	);
+
+	assign out_and = A & B;
+	assign out_or = A | B;
+	assign out_slt = $signed(A) < $signed(B) ? 32'b1 : 32'b0;
+	assign out_xor = A ^ B;
+	assign out_csrrc = (~A) & B;
 
 	always @(ALUctl, A, B) begin
 		case (ALUctl[3:0])
 			/*
 			 *	AND (the fields also match ANDI and LUI)
 			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_AND:	ALUOut = A & B;
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_AND:	ALUOut = out_and;
 
 			/*
 			 *	OR (the fields also match ORI)
 			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_OR:	ALUOut = A | B;
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_OR:	ALUOut = out_or;
 
 			/*
 			 *	ADD (the fields also match AUIPC, all loads, all stores, and ADDI)
 			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_ADD:	ALUOut = dsp_adder_out;
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_ADD:	ALUOut = out_add;
 
 			/*
 			 *	SUBTRACT (the fields also matches all branches)
 			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SUB:	ALUOut = dsp_difference_out;
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SUB:	ALUOut = out_sub;
 
 			/*
 			 *	SLT (the fields also matches all the other SLT variants)
 			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SLT:	ALUOut = $signed(A) < $signed(B) ? 32'b1 : 32'b0;
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SLT:	ALUOut = out_slt;
 
 			/*
 			 *	SRL (the fields also matches the other SRL variants)
 			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SRL:	ALUOut = A >> B[4:0];
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SRL:	ALUOut = out_srl;
 
 			/*
 			 *	SRA (the fields also matches the other SRA variants)
 			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SRA:	ALUOut = $signed(A) >>> B[4:0];
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SRA:	ALUOut = out_sra;
 
 			/*
 			 *	SLL (the fields also match the other SLL variants)
 			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SLL:	ALUOut = A << B[4:0];
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SLL:	ALUOut = out_sll;
 
 			/*
 			 *	XOR (the fields also match other XOR variants)
 			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_XOR:	ALUOut = A ^ B;
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_XOR:	ALUOut = out_xor;
 
 			/*
 			 *	CSRRW  only
@@ -148,12 +180,12 @@ module alu(ALUctl, A, B, ALUOut, Branch_Enable, clk);
 			/*
 			 *	CSRRS only
 			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_CSRRS:	ALUOut = A | B;
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_CSRRS:	ALUOut = out_or;
 
 			/*
 			 *	CSRRC only
 			 */
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_CSRRC:	ALUOut = (~A) & B;
+			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_CSRRC:	ALUOut = out_csrrc;
 
 			/*
 			 *	Should never happen.
@@ -174,4 +206,23 @@ module alu(ALUctl, A, B, ALUOut, Branch_Enable, clk);
 			default:					Branch_Enable = 1'b0;
 		endcase
 	end
+endmodule
+
+module alu_op_srl(
+		input [31:0]	A, input [4:0]	B,
+		output [31:0] out
+	);
+	assign out = A >> B;
+endmodule
+module alu_op_sra(
+		input [31:0]	A, input [4:0]	B,
+		output [31:0] out
+	);
+	assign out = $signed(A) >>> B;
+endmodule
+module alu_op_sll(
+		input [31:0]	A, input [4:0]	B,
+		output [31:0] out
+	);
+	assign out = A << B;
 endmodule
