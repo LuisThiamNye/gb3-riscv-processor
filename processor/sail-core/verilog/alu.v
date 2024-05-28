@@ -125,7 +125,7 @@ module alu(ALUctl, A, B, ALUOut, Branch_Enable, clk);
 	assign out_xor = A ^ B;
 	assign out_csrrc = (~A) & B;
 
-	always @(ALUctl, A, B) begin
+	always @* begin
 		case (ALUctl[3:0])
 			/*
 			 *	AND (the fields also match ANDI and LUI)
@@ -194,7 +194,7 @@ module alu(ALUctl, A, B, ALUOut, Branch_Enable, clk);
 		endcase
 	end
 
-	always @(ALUctl, ALUOut, A, B) begin
+	always @* begin
 		case (ALUctl[6:4])
 			`kSAIL_MICROARCHITECTURE_ALUCTL_6to4_BEQ:	Branch_Enable = (ALUOut == 0);
 			`kSAIL_MICROARCHITECTURE_ALUCTL_6to4_BNE:	Branch_Enable = !(ALUOut == 0);
