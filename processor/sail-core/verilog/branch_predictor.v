@@ -72,7 +72,7 @@ module branch_predictor(
 	 */
 	reg [1:0]	s;
 
-	wire		branch_mem_sig_reg;
+	reg		branch_mem_sig_reg;
 
 	/*
 	 *	The `initial` statement below uses Yosys's support for nonzero
@@ -86,11 +86,12 @@ module branch_predictor(
 	 */
 	initial begin
 		s = 2'b00;
+		branch_mem_sig_reg = 1'b0;
 	end
 
-	SB_DFFN dff_for_branch_mem_sig_reg (
-		.Q(branch_mem_sig_reg), .D(branch_mem_sig), .C(clk)
-	);
+	always @(negedge clk) begin
+		branch_mem_sig_reg <= branch_mem_sig;
+	end
 
 	/*
 	 *	Using this microarchitecture, branches can't occur consecutively
