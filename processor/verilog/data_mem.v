@@ -23,17 +23,9 @@ module Data_Memory (
 	parameter IDLE = 0;
 	parameter READ_BUFFER = 1;
 	parameter READ = 2;
-	parameter WRITE = 3;
 
 	// Line buffer. Memory is read into this address.
 	reg [31:0] word_buf;
-
-	// Buffer to identify read or write operation
-	reg memread_buf;
-	reg memwrite_buf;
-
-	// Buffers to store write data
-	reg [31:0] write_data_buffer;
 
 	// Buffer to store address
 	reg [11:0] addr_buf;
@@ -54,29 +46,29 @@ module Data_Memory (
 	wire [7:0] buf1 = word_buf[15:8];
 	wire [7:0] buf0 = word_buf[7:0];
 
-	// Byte select decoder
-	wire bdec_sig0 = (~addr_buf_byte_offset[1]) & (~addr_buf_byte_offset[0]);
-	wire bdec_sig1 = (~addr_buf_byte_offset[1]) & (addr_buf_byte_offset[0]);
-	wire bdec_sig2 = (addr_buf_byte_offset[1]) & (~addr_buf_byte_offset[0]);
-	wire bdec_sig3 = (addr_buf_byte_offset[1]) & (addr_buf_byte_offset[0]);
+	// // Byte select decoder
+	// wire bdec_sig0 = (~addr_buf_byte_offset[1]) & (~addr_buf_byte_offset[0]);
+	// wire bdec_sig1 = (~addr_buf_byte_offset[1]) & (addr_buf_byte_offset[0]);
+	// wire bdec_sig2 = (addr_buf_byte_offset[1]) & (~addr_buf_byte_offset[0]);
+	// wire bdec_sig3 = (addr_buf_byte_offset[1]) & (addr_buf_byte_offset[0]);
 
-	// Constructing the word to be replaced for write byte
-	wire [7:0] byte_r0 = (bdec_sig0==1'b1) ? write_data_buffer[7:0] : buf0;
-	wire [7:0] byte_r1 = (bdec_sig1==1'b1) ? write_data_buffer[7:0] : buf1;
-	wire [7:0] byte_r2 = (bdec_sig2==1'b1) ? write_data_buffer[7:0] : buf2;
-	wire [7:0] byte_r3 = (bdec_sig3==1'b1) ? write_data_buffer[7:0] : buf3;
+	// // Constructing the word to be replaced for write byte
+	// wire [7:0] byte_r0 = (bdec_sig0==1'b1) ? write_data_buffer[7:0] : buf0;
+	// wire [7:0] byte_r1 = (bdec_sig1==1'b1) ? write_data_buffer[7:0] : buf1;
+	// wire [7:0] byte_r2 = (bdec_sig2==1'b1) ? write_data_buffer[7:0] : buf2;
+	// wire [7:0] byte_r3 = (bdec_sig3==1'b1) ? write_data_buffer[7:0] : buf3;
 
-	// For write halfword
-	wire [15:0] halfword_r0 = (addr_buf_byte_offset[1]==1'b1) ? {buf1, buf0} : write_data_buffer[15:0];
-	wire [15:0] halfword_r1 = (addr_buf_byte_offset[1]==1'b1) ? write_data_buffer[15:0] : {buf3, buf2};
+	// // For write halfword
+	// wire [15:0] halfword_r0 = (addr_buf_byte_offset[1]==1'b1) ? {buf1, buf0} : write_data_buffer[15:0];
+	// wire [15:0] halfword_r1 = (addr_buf_byte_offset[1]==1'b1) ? write_data_buffer[15:0] : {buf3, buf2};
 
-	wire is_size_halfword = ~sign_mask_buf[2] & sign_mask_buf[1];
-	wire is_size_word = sign_mask_buf[2];
+	// wire is_size_halfword = ~sign_mask_buf[2] & sign_mask_buf[1];
+	// wire is_size_word = sign_mask_buf[2];
 
-	wire [31:0] write_out_as_byte_or_halfword = (is_size_halfword) ? {halfword_r1, halfword_r0} : {byte_r3, byte_r2, byte_r1, byte_r0};
-	wire [31:0] write_out_as_word = (is_size_halfword) ? 32'b0 /*Should never happen?*/ : write_data_buffer;
+	// wire [31:0] write_out_as_byte_or_halfword = (is_size_halfword) ? {halfword_r1, halfword_r0} : {byte_r3, byte_r2, byte_r1, byte_r0};
+	// wire [31:0] write_out_as_word = (is_size_halfword) ? 32'b0 /*Should never happen?*/ : write_data_buffer;
 
-	wire [31:0] replacement_word = (is_size_word) ? write_out_as_word : write_out_as_byte_or_halfword;
+	// wire [31:0] replacement_word = (is_size_word) ? write_out_as_word : write_out_as_byte_or_halfword;
 	
 	// a is sign_mask_buf[2], b is sign_mask_buf[1], c is sign_mask_buf[0]
 	// d is addr_buf_byte_offset[1], e is addr_buf_byte_offset[0]
@@ -147,9 +139,6 @@ module Data_Memory (
 				else if(memread) begin
 						state <= READ_BUFFER;
 						clk_stall <= 1;
-						memread_buf <= memread;
-						memwrite_buf <= memwrite;
-						write_data_buffer <= write_data;
 						addr_buf <= addr;
 						sign_mask_buf <= sign_mask;
 				end
@@ -157,27 +146,13 @@ module Data_Memory (
 
 			READ_BUFFER: begin
 				// Subtract out the size of the instruction memory.
-				// word_buf <= data_block[0];
 				word_buf <= data_block[addr_buf_word_index - `MEMORY_MAX_INSNS];
-				if(memread_buf) begin
-					state <= READ;
-				end
-				else if(memwrite_buf) begin
-					state <= WRITE;
-				end
+				state <= READ;
 			end
 
 			READ: begin
 				clk_stall <= 0;
 				read_data <= read_buf;
-				state <= IDLE;
-			end
-
-			WRITE: begin
-				clk_stall <= 0;
-
-				// Subtract out the size of the instruction memory.
-				data_block[addr_buf_word_index - `MEMORY_MAX_INSNS] <= replacement_word;
 				state <= IDLE;
 			end
 		endcase
