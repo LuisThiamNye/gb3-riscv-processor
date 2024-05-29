@@ -35,7 +35,8 @@ if action == "sf":
 	os.system("sf run.m")
 
 elif prog_name == "p":
-	subprocess.run("make", cwd="../processor")
+	subprocess.run(["icetime", "-p", "pcf/sail.pcf", "-P", "uwg30", "-d", "up5k", "-t", "-r", "../build/icetime_report.txt", "-j", "../build/icetime_report.json", "-o", "../build/icetime_netlist.v", "../build/sail.asc"], cwd="../processor")
+	subprocess.run(["icepack", "../build/sail.asc", "../build/design.bin"], cwd="../processor")
 
 elif action == None:
 	mf = read_entire_file("Makefile.template")

@@ -1,4 +1,4 @@
-`include "sail-core/include/defines.v"
+`include "include/defines.v"
 
 module Data_Memory (
 		input				clk,
@@ -95,7 +95,7 @@ module Data_Memory (
 	wire [31:0] read_buf = (select2) ? out6 : out5;
 
 	initial begin
-		$readmemh("verilog/data.hex", data_block);
+		$readmemh("programs/data.hex", data_block);
 		clk_stall = 0;
 	end
 
@@ -112,36 +112,36 @@ module Data_Memory (
 	always @(posedge clk) begin
 		case (state)
 			IDLE: begin
-				// If the address if aligned to a word boundary, we take the fast path.
-				// if (addr[1:0] == 2'b00 && memwrite == 1'b1) begin
-				// 	// if (memread == 1'b1) begin
-				// 	// 	read_data <= data_block[aligned_word_index];
-				// 	// 	// read_data <= 0;
-				// 	// 	// read_data <= data_block[addr[11:2] - `MEMORY_MAX_INSNS];
-				// 	// end
-				// 	// else
-				// 	// if (memwrite == 1'b1) begin
-				// 		if (sign_mask[2] == 1'b1) begin
-				// 			data_block[aligned_word_index][31:16] <= write_data[31:16];
-				// 		end
-				// 		if (sign_mask[1] == 1'b1) begin
-				// 			data_block[aligned_word_index][15:0] <= write_data[15:0];
-				// 		end else begin
-				// 			data_block[aligned_word_index][7:0] <= write_data[7:0];
-				// 		end
-				// 	// end
-				// end
-				// else begin
+				// If the address is aligned to a word boundary, we take the fast path.
+				if (addr[1:0] == 2'b00 && memwrite == 1'b1) begin
+					// if (memread == 1'b1) begin
+					// 	read_data <= data_block[aligned_word_index];
+					// 	// read_data <= 0;
+					// 	// read_data <= data_block[addr[11:2] - `MEMORY_MAX_INSNS];
+					// end
+					// else
+					// if (memwrite == 1'b1) begin
+						if (sign_mask[2] == 1'b1) begin
+							data_block[aligned_word_index][31:16] <= write_data[31:16];
+						end
+						if (sign_mask[1] == 1'b1) begin
+							data_block[aligned_word_index][15:0] <= write_data[15:0];
+						end else begin
+							data_block[aligned_word_index][7:0] <= write_data[7:0];
+						end
+					// end
+				end
+				else begin
 					if(memwrite==1'b1 || memread==1'b1) begin
 						state <= READ_BUFFER;
+						clk_stall <= 1;
+						memread_buf <= memread;
+						memwrite_buf <= memwrite;
+						write_data_buffer <= write_data;
+						addr_buf <= addr;
+						sign_mask_buf <= sign_mask;
 					end
-				// end
-				memread_buf <= memread;
-				memwrite_buf <= memwrite;
-				write_data_buffer <= write_data;
-				addr_buf <= addr;
-				sign_mask_buf <= sign_mask;
-				clk_stall <= memwrite | memread;
+				end
 			end
 
 			READ_BUFFER: begin

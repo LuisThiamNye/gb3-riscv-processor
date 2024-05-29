@@ -1,5 +1,5 @@
 read_verilog verilog/adder.v verilog/cpu.v verilog/mux.v verilog/alu.v verilog/forwarding_unit.v verilog/branch_predictor.v verilog/decode.v verilog/fetch.v verilog/instruction_mem.v verilog/data_mem.v verilog/register_file.v toplevel.v
 
-synth_ice40 -noflatten -blif sail.blif
+synth_ice40 -noflatten -blif ../build/sail.blif
 
-write_json sail.json
+write_json ../build/sail.json

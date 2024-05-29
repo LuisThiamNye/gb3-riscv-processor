@@ -1,4 +1,4 @@
-`include "sail-core/include/defines.v"
+`include "include/defines.v"
 
 module Instruction_Memory(
 		input [31:0]		addr,
@@ -15,7 +15,7 @@ module Instruction_Memory(
 		The only way to have an initializable memory is to use the Block RAM.
 	*/
 	initial begin
-		$readmemh("verilog/program.hex", instruction_memory);
+		$readmemh("programs/program.hex", instruction_memory);
 	end
 
 	// always @(posedge clk) begin
