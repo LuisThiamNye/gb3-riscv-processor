@@ -1,36 +1,44 @@
 module Branch_Predictor(
 		input		clk,
+
+		// From the decode stage:
+		input		dc_is_branch,
+		input [31:0]	insn_addr,
+		input [31:0]	imm_offset,
+
+		// From the memory stage:
 		input		actual_branch_decision,
-		input		branch_decode_sig,
-		input		branch_mem_sig,
-		input [31:0]	in_addr,
-		input [31:0]	offset,
+		input		mm_is_branch,
 
 		output [31:0]	branch_addr,
 		output				prediction,
 	);
 
 	reg [1:0]	s = 2'b00;
-	reg branch_mem_sig_reg = 1'b0;
+	reg mm_is_branch_reg = 1'b0;
 
 	always @(negedge clk) begin
-		branch_mem_sig_reg <= branch_mem_sig;
+		mm_is_branch_reg <= mm_is_branch;
 	end
 
 	/*
 		Using this microarchitecture, branches can't occur consecutively
-		therefore can use branch_mem_sig as every branch is followed by
+		therefore can use mm_is_branch as every branch is followed by
 		a bubble, so a 0 to 1 transition
 	*/
 	always @(posedge clk) begin
-		if (branch_mem_sig_reg) begin
+		if (mm_is_branch) begin
 			s[1] <= (s[1]&s[0]) | (s[0]&actual_branch_decision) | (s[1]&actual_branch_decision);
 			s[0] <= (s[1]&(!s[0])) | ((!s[0])&actual_branch_decision) | (s[1]&actual_branch_decision);
 		end
 	end
 
-	assign branch_addr = in_addr + offset;
-	assign prediction = s[1] & branch_decode_sig;
+	Adder offset_adder(
+		.input1(insn_addr),
+		.input2(imm_offset),
+		.out(branch_addr),
+	);
+	assign prediction = s[1] & dc_is_branch;
 endmodule
 
 

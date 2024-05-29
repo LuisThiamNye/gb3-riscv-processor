@@ -361,6 +361,7 @@ module Cpu(
 
 	wire [31:0]	mm__auipc_mux_out;
 	wire [31:0]	mm__mem_csrr_mux_out;
+	wire				mm_x__actual_branch_decision;
 
 	Branch_Decider branch_decide(
 		.Branch (mm__cu_Branch),
@@ -368,7 +369,7 @@ module Cpu(
 		.Branch_Enable (mm__alu_branch_enable),
 		.Jump (mm__cu_Jump),
 		.Mispredict (mistake_trigger),
-		.Decision (actual_branch_decision),
+		.Decision (mm_x__actual_branch_decision),
 		.Branch_Jump_Trigger (pc_src)
 	);
 
@@ -513,16 +514,18 @@ module Cpu(
 	wire [31:0]	branch_predictor_addr;
 	wire				predict;
 	wire [31:0]	branch_predictor_mux_out;
-	wire				actual_branch_decision;
 	wire				mistake_trigger;
 
 	Branch_Predictor branch_predictor(
 		.clk (clk),
-		.actual_branch_decision (actual_branch_decision),
-		.branch_decode_sig (dc__cu_out_Branch),
-		.branch_mem_sig (mm__cu_Branch),
-		.in_addr (dc__insn_addr),
-		.offset (dc__imm_out),
+		.dc_is_branch (dc__cu_out_Branch),
+		.insn_addr (dc__insn_addr),
+		.imm_offset (dc__imm_out),
+
+		.mm_is_branch (mm__cu_Branch),
+		.actual_branch_decision (mm_x__actual_branch_decision),
+
+		// Outputs
 		.branch_addr (branch_predictor_addr),
 		.prediction (predict)
 	);
