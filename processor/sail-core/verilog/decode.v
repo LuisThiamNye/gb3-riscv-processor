@@ -44,55 +44,51 @@ module Alu_Control_Unit(
 	always @(*) begin
 		case (opcode)
 			// LUI, U-Type
-			`kRV32I_INSTRUCTION_OPCODE_LUI:
-				alu_ctl = 7'b0000010;
+			`INSN_OPCODE_LUI: alu_ctl = `ALUCTL_6to0_LUI;
 
 			// AUIPC, U-Type
-			`kRV32I_INSTRUCTION_OPCODE_AUIPC:
-				alu_ctl = 7'b0000010;
+			`INSN_OPCODE_AUIPC: alu_ctl = `ALUCTL_6to0_AUIPC;
 
 			// JAL, UJ-Type
-			`kRV32I_INSTRUCTION_OPCODE_JAL:
-				alu_ctl = `kSAIL_MICROARCHITECTURE_ALUCTL_6to0_ILLEGAL;
+			`INSN_OPCODE_JAL: alu_ctl = `ALUCTL_6to0_ILLEGAL;
 
 			// JALR, I-Type
-			`kRV32I_INSTRUCTION_OPCODE_JALR:
-				alu_ctl = `kSAIL_MICROARCHITECTURE_ALUCTL_6to0_ILLEGAL;
+			`INSN_OPCODE_JALR: alu_ctl = `ALUCTL_6to0_ILLEGAL;
 
 			// Branch, SB-Type
-			`kRV32I_INSTRUCTION_OPCODE_BRANCH:
+			`INSN_OPCODE_BRANCH:
 				case (func_code[2:0])
-					3'b000: alu_ctl = 7'b0010110; // BEQ conditions
-					3'b001: alu_ctl = 7'b0100110; // BNE conditions
-					3'b100: alu_ctl = 7'b0110110; // BLT conditions
-					3'b101: alu_ctl = 7'b1000110; // BGE conditions
-					3'b110: alu_ctl = 7'b1010110; // BLTU conditions
-					3'b111: alu_ctl = 7'b1100110; // BGEU conditions
-					default: alu_ctl = `kSAIL_MICROARCHITECTURE_ALUCTL_6to0_ILLEGAL;
+					3'b000: alu_ctl = `ALUCTL_6to0_BEQ; // BEQ conditions
+					3'b001: alu_ctl = `ALUCTL_6to0_BNE; // BNE conditions
+					3'b100: alu_ctl = `ALUCTL_6to0_BLT; // BLT conditions
+					3'b101: alu_ctl = `ALUCTL_6to0_BGE; // BGE conditions
+					3'b110: alu_ctl = `ALUCTL_6to0_BLTU; // BLTU conditions
+					3'b111: alu_ctl = `ALUCTL_6to0_BGEU; // BGEU conditions
+					default: alu_ctl = `ALUCTL_6to0_ILLEGAL;
 				endcase
 
 			// Loads, I-Type
-			`kRV32I_INSTRUCTION_OPCODE_LOAD:
-				case (func_code[2:0])
-					3'b000: alu_ctl = 7'b0000010; // LB
-					3'b001: alu_ctl = 7'b0000010; // LH
-					3'b010: alu_ctl = 7'b0000010; // LW
-					3'b100: alu_ctl = 7'b0000010; // LBU
-					3'b101: alu_ctl = 7'b0000010; // LHU
-					default: alu_ctl = `kSAIL_MICROARCHITECTURE_ALUCTL_6to0_ILLEGAL;
+			`INSN_OPCODE_LOAD:
+				case (func_code[2:0]) // @Resources: All these ALUCTL constants are the same.
+					3'b000: alu_ctl = `ALUCTL_6to0_LB; // LB
+					3'b001: alu_ctl = `ALUCTL_6to0_LH; // LH
+					3'b010: alu_ctl = `ALUCTL_6to0_LW; // LW
+					3'b100: alu_ctl = `ALUCTL_6to0_LBU; // LBU
+					3'b101: alu_ctl = `ALUCTL_6to0_LHU; // LHU
+					default: alu_ctl = `ALUCTL_6to0_ILLEGAL;
 				endcase
 
 			// Stores, S-Type
-			`kRV32I_INSTRUCTION_OPCODE_STORE:
+			`INSN_OPCODE_STORE:
 				case (func_code[2:0])
-					3'b000: alu_ctl = 7'b0000010; // SB
-					3'b001: alu_ctl = 7'b0000010; // SH
-					3'b010: alu_ctl = 7'b0000010; // SW
-					default: alu_ctl = `kSAIL_MICROARCHITECTURE_ALUCTL_6to0_ILLEGAL;
+					3'b000: alu_ctl = `ALUCTL_6to0_SB; // SB
+					3'b001: alu_ctl = `ALUCTL_6to0_SH; // SH
+					3'b010: alu_ctl = `ALUCTL_6to0_SW; // SW
+					default: alu_ctl = `ALUCTL_6to0_ILLEGAL;
 				endcase
 
 			// Immediate operations, I-Type
-			`kRV32I_INSTRUCTION_OPCODE_IMMOP:
+			`INSN_OPCODE_IMMOP:
 				case (func_code[2:0])
 					3'b000: alu_ctl = 7'b0000010; // ADDI
 					3'b010: alu_ctl = 7'b0000111; // SLTI
@@ -104,19 +100,19 @@ module Alu_Control_Unit(
 					3'b101: case (func_code[3])
 							1'b0: alu_ctl = 7'b0000011; // SRLI
 							1'b1: alu_ctl = 7'b0000100; // SRAI
-							default: alu_ctl = `kSAIL_MICROARCHITECTURE_ALUCTL_6to0_ILLEGAL;
+							default: alu_ctl = `ALUCTL_6to0_ILLEGAL;
 						endcase
-					default: alu_ctl = `kSAIL_MICROARCHITECTURE_ALUCTL_6to0_ILLEGAL;
+					default: alu_ctl = `ALUCTL_6to0_ILLEGAL;
 				endcase
 
 			// ADD SUB & logic shifts, R-Type
-			`kRV32I_INSTRUCTION_OPCODE_ALUOP:
+			`INSN_OPCODE_ALUOP:
 				case (func_code[2:0])
 					3'b000:
 						case(func_code[3])
 							1'b0: alu_ctl = 7'b0000010; // ADD
 							1'b1: alu_ctl = 7'b0000110; // SUB
-							default: alu_ctl = `kSAIL_MICROARCHITECTURE_ALUCTL_6to0_ILLEGAL;
+							default: alu_ctl = `ALUCTL_6to0_ILLEGAL;
 						endcase
 					3'b001: alu_ctl = 7'b0000101; // SLL
 					3'b010: alu_ctl = 7'b0000111; // SLT
@@ -125,22 +121,22 @@ module Alu_Control_Unit(
 					3'b101: case(func_code[3])
 							1'b0: alu_ctl = 7'b0000011; // SRL
 							1'b1: alu_ctl = 7'b0000100; // SRA untested
-							default: alu_ctl = `kSAIL_MICROARCHITECTURE_ALUCTL_6to0_ILLEGAL;
+							default: alu_ctl = `ALUCTL_6to0_ILLEGAL;
 						endcase
 					3'b110: alu_ctl = 7'b0000001; // OR
 					3'b111: alu_ctl = 7'b0000000; // AND
-					default: alu_ctl = `kSAIL_MICROARCHITECTURE_ALUCTL_6to0_ILLEGAL;
+					default: alu_ctl = `ALUCTL_6to0_ILLEGAL;
 				endcase
 
-			`kRV32I_INSTRUCTION_OPCODE_CSRR:
+			`INSN_OPCODE_CSRR:
 				case (func_code[1:0]) // use lower 2 bits of func_code to determine operation
 					2'b01: alu_ctl = 7'b0001001; // CSRRW
 					2'b10: alu_ctl = 7'b0001010; // CSRRS
 					2'b11: alu_ctl = 7'b0001011; // CSRRC
-					default: alu_ctl = `kSAIL_MICROARCHITECTURE_ALUCTL_6to0_ILLEGAL;
+					default: alu_ctl = `ALUCTL_6to0_ILLEGAL;
 				endcase
 
-			default: alu_ctl = `kSAIL_MICROARCHITECTURE_ALUCTL_6to0_ILLEGAL;
+			default: alu_ctl = `ALUCTL_6to0_ILLEGAL;
 		endcase
 	end
 endmodule

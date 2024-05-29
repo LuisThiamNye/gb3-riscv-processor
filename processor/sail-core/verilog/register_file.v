@@ -39,8 +39,8 @@ module Register_File(
 		regDatB		<= regfile[rdAddrB];
 	end
 
-	assign	rdDataA = ((wrAddr_buf == rdAddrA_buf) & write_buf & wrAddr_buf!=32'b0) ? wrData_buf : regDatA;
-	assign	rdDataB = ((wrAddr_buf == rdAddrB_buf) & write_buf & wrAddr_buf!=32'b0) ? wrData_buf : regDatB;
+	assign	rdDataA = ((wrAddr_buf == rdAddrA_buf) & write_buf & wrAddr_buf != 32'b0) ? wrData_buf : regDatA;
+	assign	rdDataB = ((wrAddr_buf == rdAddrB_buf) & write_buf & wrAddr_buf != 32'b0) ? wrData_buf : regDatB;
 endmodule
 
 module Csr_File ( // Control and Status Registers (CSRs)

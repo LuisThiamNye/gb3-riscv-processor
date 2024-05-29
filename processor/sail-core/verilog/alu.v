@@ -74,40 +74,40 @@ module Alu(
 	always @* begin
 		case (alu_ctl[3:0])
 			// AND (the fields also match ANDI and LUI)
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_AND: result = out_and;
+			`ALUCTL_3to0_AND: result = out_and;
 
 			// OR (the fields also match ORI)
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_OR: result = out_or;
+			`ALUCTL_3to0_OR: result = out_or;
 
 			// ADD (the fields also match AUIPC, all loads, all stores, and ADDI)
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_ADD: result = out_add;
+			`ALUCTL_3to0_ADD: result = out_add;
 
 			// SUBTRACT (the fields also matches all branches)
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SUB: result = out_sub;
+			`ALUCTL_3to0_SUB: result = out_sub;
 
 			// SLT (the fields also matches all the other SLT variants)
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SLT: result = out_slt;
+			`ALUCTL_3to0_SLT: result = out_slt;
 
 			// SRL (the fields also matches the other SRL variants)
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SRL: result = out_srl;
+			`ALUCTL_3to0_SRL: result = out_srl;
 
 			// SRA (the fields also matches the other SRA variants)
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SRA: result = out_sra;
+			`ALUCTL_3to0_SRA: result = out_sra;
 
 			// SLL (the fields also match the other SLL variants)
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_SLL: result = out_sll;
+			`ALUCTL_3to0_SLL: result = out_sll;
 
 			// XOR (the fields also match other XOR variants)
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_XOR: result = out_xor;
+			`ALUCTL_3to0_XOR: result = out_xor;
 
 			// CSRRW  only
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_CSRRW: result = A;
+			`ALUCTL_3to0_CSRRW: result = A;
 
 			// CSRRS only
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_CSRRS: result = out_or;
+			`ALUCTL_3to0_CSRRS: result = out_or;
 
 			// CSRRC only
-			`kSAIL_MICROARCHITECTURE_ALUCTL_3to0_CSRRC: result = out_csrrc;
+			`ALUCTL_3to0_CSRRC: result = out_csrrc;
 
 			// Should never happen.
 			default: result = 0;
@@ -116,12 +116,12 @@ module Alu(
 
 	always @* begin
 		case (alu_ctl[6:4])
-			`kSAIL_MICROARCHITECTURE_ALUCTL_6to4_BEQ:	branch_enable = (result == 0);
-			`kSAIL_MICROARCHITECTURE_ALUCTL_6to4_BNE:	branch_enable = !(result == 0);
-			`kSAIL_MICROARCHITECTURE_ALUCTL_6to4_BLT:	branch_enable = ($signed(A) < $signed(B));
-			`kSAIL_MICROARCHITECTURE_ALUCTL_6to4_BGE:	branch_enable = ($signed(A) >= $signed(B));
-			`kSAIL_MICROARCHITECTURE_ALUCTL_6to4_BLTU:	branch_enable = ($unsigned(A) < $unsigned(B));
-			`kSAIL_MICROARCHITECTURE_ALUCTL_6to4_BGEU:	branch_enable = ($unsigned(A) >= $unsigned(B));
+			`ALUCTL_6to4_BEQ:	branch_enable = (result == 0);
+			`ALUCTL_6to4_BNE:	branch_enable = !(result == 0);
+			`ALUCTL_6to4_BLT:	branch_enable = ($signed(A) < $signed(B));
+			`ALUCTL_6to4_BGE:	branch_enable = ($signed(A) >= $signed(B));
+			`ALUCTL_6to4_BLTU:	branch_enable = ($unsigned(A) < $unsigned(B));
+			`ALUCTL_6to4_BGEU:	branch_enable = ($unsigned(A) >= $unsigned(B));
 
 			default: branch_enable = 1'b0;
 		endcase
