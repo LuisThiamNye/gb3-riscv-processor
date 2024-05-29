@@ -1,21 +1,14 @@
 `include "../include/rv32i-defines.v"
 `include "../include/sail-core-defines.v"
+`include "../include/defines.v"
 
 module Control_Unit(
 		input	[6:0] opcode,
 
-		output MemtoReg,
-		output RegWrite,
-		output MemWrite,
-		output MemRead,
-		output Branch,
-		output ALUSrc,
-		output Jump,
-		output Jalr,
-		output Lui,
-		output Auipc,
-		output Fence,
-		output CSRR,
+		`define X(x) output x,
+		`CONTROL_UNIT_FLAGS_X
+		`undef X
+		output fence,
 	);
 
 	assign MemtoReg = (~opcode[5]) & (~opcode[4]) & (~opcode[3]) & (opcode[0]);
@@ -28,7 +21,7 @@ module Control_Unit(
 	assign Jalr = (opcode[6]) & (opcode[5]) & (~opcode[4]) & (~opcode[3]) & (opcode[2]);
 	assign Lui = (~opcode[6]) & (opcode[5]) & (opcode[4]) & (~opcode[3]) & (opcode[2]);
 	assign Auipc = (~opcode[6]) & (~opcode[5]) & (opcode[4]) & (~opcode[3]) & (opcode[2]);
-	assign Fence = (~opcode[5]) & opcode[3] & (opcode[2]);
+	assign fence = (~opcode[5]) & opcode[3] & (opcode[2]);
 	assign CSRR = (opcode[6]) & (opcode[4]);
 endmodule
 

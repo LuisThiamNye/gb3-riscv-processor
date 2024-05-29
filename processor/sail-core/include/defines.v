@@ -5,3 +5,16 @@
 
 // 255 words of data section + additional memory for the stack?
 `define DATA_BLOCK_N_WORDS  1024
+
+`define CONTROL_UNIT_FLAGS_X \
+	`X(MemtoReg) \
+	`X(RegWrite) \
+	`X(MemWrite) \
+	`X(MemRead) \
+	`X(Branch) \
+	`X(ALUSrc) \
+	`X(Jump) \
+	`X(Jalr) \
+	`X(Lui) \
+	`X(Auipc) \
+	`X(CSRR)
