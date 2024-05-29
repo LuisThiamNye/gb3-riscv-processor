@@ -1,5 +1,6 @@
 `include "include/defines.v"
 
+// This implementation assumes that loads and stores are naturally aligned.
 module Data_Memory (
 		input				clk,
 		input [31:0]	addr,
@@ -48,10 +49,10 @@ module Data_Memory (
 	wire [1:0] addr_buf_byte_offset = addr_buf[1:0];
 
 	// Regs for multiplexer output
-	wire [7:0] buf0 = word_buf[7:0];
-	wire [7:0] buf1 = word_buf[15:8];
-	wire [7:0] buf2 = word_buf[23:16];
 	wire [7:0] buf3 = word_buf[31:24];
+	wire [7:0] buf2 = word_buf[23:16];
+	wire [7:0] buf1 = word_buf[15:8];
+	wire [7:0] buf0 = word_buf[7:0];
 
 	// Byte select decoder
 	wire bdec_sig0 = (~addr_buf_byte_offset[1]) & (~addr_buf_byte_offset[0]);
@@ -113,26 +114,37 @@ module Data_Memory (
 		case (state)
 			IDLE: begin
 				// If the address is aligned to a word boundary, we take the fast path.
-				if (addr[1:0] == 2'b00 && memwrite == 1'b1) begin
-					// if (memread == 1'b1) begin
+				if (memwrite) begin
+					// if (memread) begin
 					// 	read_data <= data_block[aligned_word_index];
 					// 	// read_data <= 0;
 					// 	// read_data <= data_block[addr[11:2] - `MEMORY_MAX_INSNS];
 					// end
 					// else
-					// if (memwrite == 1'b1) begin
-						if (sign_mask[2] == 1'b1) begin
+					// if (memwrite) begin
+						if (sign_mask[2]) begin // Assume all Word writes are 4-byte aligned.
 							data_block[aligned_word_index][31:16] <= write_data[31:16];
+						end else if (addr[1]) begin
+							if (sign_mask[1]) begin // Assume all Halfword writes are 2-byte aligned.
+								data_block[aligned_word_index][31:16] <= write_data[15:0];
+							end else if (addr[0]) begin
+								data_block[aligned_word_index][31:24] <= write_data[7:0];
+							end else begin
+								data_block[aligned_word_index][23:16] <= write_data[7:0];
+							end
 						end
-						if (sign_mask[1] == 1'b1) begin
-							data_block[aligned_word_index][15:0] <= write_data[15:0];
-						end else begin
-							data_block[aligned_word_index][7:0] <= write_data[7:0];
+						if (!addr[1]) begin // Address is on the lower halfword.
+							if (sign_mask[1]) begin // Word or Halfword.
+								data_block[aligned_word_index][15:0] <= write_data[15:0];
+							end else if (addr[0]) begin
+								data_block[aligned_word_index][15:8] <= write_data[7:0];
+							end else begin
+								data_block[aligned_word_index][7:0] <= write_data[7:0];
+							end
 						end
 					// end
 				end
-				else begin
-					if(memwrite==1'b1 || memread==1'b1) begin
+				else if(memread) begin
 						state <= READ_BUFFER;
 						clk_stall <= 1;
 						memread_buf <= memread;
@@ -140,7 +152,6 @@ module Data_Memory (
 						write_data_buffer <= write_data;
 						addr_buf <= addr;
 						sign_mask_buf <= sign_mask;
-					end
 				end
 			end
 
@@ -148,10 +159,10 @@ module Data_Memory (
 				// Subtract out the size of the instruction memory.
 				// word_buf <= data_block[0];
 				word_buf <= data_block[addr_buf_word_index - `MEMORY_MAX_INSNS];
-				if(memread_buf==1'b1) begin
+				if(memread_buf) begin
 					state <= READ;
 				end
-				else if(memwrite_buf == 1'b1) begin
+				else if(memwrite_buf) begin
 					state <= WRITE;
 				end
 			end
