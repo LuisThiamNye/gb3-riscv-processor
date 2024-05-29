@@ -345,7 +345,7 @@ module Cpu(
 	// ································································
 
 	reg [31:0] 	mm__wb_fw2_mux_out = 0;
-	reg [31:0] 	mm__insn_addr = 0; // @Cleanup: This doesn't get used? Is that right?
+	reg [31:0] 	mm__insn_addr = 0;
 	reg mm__alu_branch_active = 0;
 	reg mm__predict = 0;
 
@@ -360,7 +360,6 @@ module Cpu(
 
 	wire [31:0]	mm__auipc_mux_out;
 	wire [31:0]	mm__mem_csrr_mux_out;
-	wire				mm_x__actual_branch_decision;
 
 	Branch_Decider branch_decide(
 		.is_branch (mm__cu_Branch),
@@ -373,6 +372,7 @@ module Cpu(
 		.o_branch_jump_trigger (pc_src)
 	);
 	wire mistake_trigger;
+	wire mm_x__actual_branch_decision;
 
 	Mux2to1 auipc_mux(
 		.input0 (mm_x__lui_result),
@@ -518,6 +518,7 @@ module Cpu(
 		.imm_offset (dc__imm_out),
 
 		.mm_is_branch (mm__cu_Branch),
+		.mm_insn_addr (mm__insn_addr),
 		.actual_branch_decision (mm_x__actual_branch_decision),
 
 		// Outputs

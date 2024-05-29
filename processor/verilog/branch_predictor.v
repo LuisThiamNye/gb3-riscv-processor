@@ -7,39 +7,60 @@ module Branch_Predictor(
 		input [31:0]	imm_offset,
 
 		// From the memory stage:
-		input		actual_branch_decision,
-		input		mm_is_branch,
+		input				actual_branch_decision,
+		input				mm_is_branch,
+		input [31:0]	mm_insn_addr,
 
 		output [31:0]	branch_addr,
 		output				prediction,
 	);
-
-	// reg [1:0]	s = 2'b00;
-	// reg mm_is_branch_reg = 1'b0; // Has one cycle of lag.
-
-	// always @(negedge clk) begin
-	// 	mm_is_branch_reg <= mm_is_branch;
-	// end
-
-	/*
-		Using this microarchitecture, branches can't occur consecutively
-		therefore can use mm_is_branch as every branch is followed by
-		a bubble, so a 0 to 1 transition
-	*/
-	// always @(posedge clk) begin
-	// 	if (mm_is_branch_reg) begin
-	// 		s[1] <= (s[1]&s[0]) | (s[0]&actual_branch_decision) | (s[1]&actual_branch_decision);
-	// 		s[0] <= (s[1]&(!s[0])) | ((!s[0])&actual_branch_decision) | (s[1]&actual_branch_decision);
-	// 	end
-	// end
 
 	Adder offset_adder(
 		.input1(insn_addr),
 		.input2(imm_offset),
 		.out(branch_addr),
 	);
+
+	// We use a 2-bit saturating counter branch predictor.
+
+	parameter BRANCH_BUFFER_WIDTH = 7;
+	reg [1:0] branch_buffer [(1<<BRANCH_BUFFER_WIDTH)-1:0];
+	`define BB_JUMP_STRONG 	2'b11
+	`define BB_JUMP_WEAK 		2'b10
+	`define BB_SKIP_WEAK		2'b00
+	`define BB_SKIP_STRONG	2'b01
+
+	assign prediction = branch_buffer[insn_addr[(BRANCH_BUFFER_WIDTH-1)+2:2]][1] & dc_is_branch;
+
+	// reg [1:0]	s = 2'b00;
+	reg 				prev_mm_is_branch = 1'b0;
+	reg [BRANCH_BUFFER_WIDTH-1:0]	prev_mm_branch_buffer_index;
+
+	always @(negedge clk) begin
+		prev_mm_is_branch <= mm_is_branch;
+		prev_mm_branch_buffer_index <= mm_insn_addr[(BRANCH_BUFFER_WIDTH-1)+2:2];
+	end
+
+	/*
+		Using this microarchitecture, branches can't occur consecutively
+		therefore can use mm_is_branch as every branch is followed by
+		a bubble, so a 0 to 1 transition
+	*/
+	always @(posedge clk) begin
+		// Update our state based on the result of the last branch.
+		if (prev_mm_is_branch) begin
+			// s[1] <= (s[1]&s[0]) | (s[0]&actual_branch_decision) | (s[1]&actual_branch_decision);
+			// s[0] <= (s[1]&(!s[0])) | ((!s[0])&actual_branch_decision) | (s[1]&actual_branch_decision);
+			case (branch_buffer[prev_mm_branch_buffer_index])
+				`BB_JUMP_STRONG: branch_buffer[prev_mm_branch_buffer_index] <= actual_branch_decision ? `BB_JUMP_STRONG : `BB_JUMP_WEAK;
+				`BB_JUMP_WEAK: branch_buffer[prev_mm_branch_buffer_index] <= actual_branch_decision ? `BB_JUMP_STRONG : `BB_SKIP_WEAK;
+				`BB_SKIP_WEAK: branch_buffer[prev_mm_branch_buffer_index] <= actual_branch_decision ? `BB_JUMP_WEAK : `BB_SKIP_STRONG;
+				`BB_SKIP_STRONG: branch_buffer[prev_mm_branch_buffer_index] <= actual_branch_decision ? `BB_SKIP_WEAK : `BB_SKIP_STRONG;
+			endcase
+		end
+	end
+
 	// assign prediction = s[1] & dc_is_branch;
-	assign prediction = dc_is_branch;
 endmodule
 
 
