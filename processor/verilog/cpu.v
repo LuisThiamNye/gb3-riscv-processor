@@ -32,7 +32,7 @@ module Cpu(
 
 	Mux2to1 pc_mux(
 		.input0 (pc_mux0),
-		.input1 (mm_x__addr_adder_sum),
+		.input1 (mm_x__jump_target_addr),
 		.select (pc_src),
 		.out (fe__pc_in)
 	);
@@ -40,9 +40,10 @@ module Cpu(
 	Adder pc_adder( // Increments the program counter.
 		.input1 (fe__pc_out),
 		.input2 (32'b100),
-		.out (pc_next),
+		.out (fe__pc_next),
 		.clk (clk)
 	);
+	wire [31:0] fe__pc_next;
 
 	Program_Counter program_counter(
 		.addr_in (fe__pc_in),
@@ -58,7 +59,7 @@ module Cpu(
 	);
 
 	Mux2to1 fence_mux(
-		.input0 (pc_next),
+		.input0 (fe__pc_next),
 		.input1 (fe__pc_out),
 		.select (fence_signal),
 		.out (fence_mux_out)
@@ -245,15 +246,6 @@ module Cpu(
 	`DC_EX__CU_MUX_X
 	`undef X
 
-
-	wire [31:0]	ex__addr_adder_mux_out;
-	wire [31:0]	ex__alu_mux_out;
-	wire [31:0]	ex__addr_adder_sum;
-	wire				ex__alu_branch_enable;
-	wire [31:0]	ex__alu_result;
-	wire [31:0]	ex__lui_result;
-
-
 	`define EX_MEM__CU_MUX_X \
 		`X(0, Auipc) \
 		`X(1, Branch) \
@@ -274,28 +266,31 @@ module Cpu(
 	`EX_MEM__CU_MUX_X
 	`undef X
 
-	wire ex__predict_out;
-
 	Mux2to1_9bit ex_cont_mux(
 		.input0 ({ex__cuflags, ex__predict}),
 		.input1 (9'b0),
 		.select (pc_src),
 		.out ({ex__cuflags_out, ex__predict_out})
 	);
+	wire ex__predict_out;
 
-	Mux2to1 addr_adder_mux(
+	// JALR calculates the jump address relative to a register value.
+	// All other jump instructions calculate the target relative to the instruction address.
+	Mux2to1 addr_base_mux(
 		.input0 (ex_wb__insn_addr),
 		.input1 (wb_fwd1_mux_out),
 		.select (ex__cu_Jalr),
-		.out (ex__addr_adder_mux_out)
+		.out (ex__jump_target_addr_base)
 	);
+	wire [31:0] ex__jump_target_addr_base;
 
 	Adder addr_adder(
-		.input1 (ex__addr_adder_mux_out),
+		.input1 (ex__jump_target_addr_base),
 		.input2 (ex__imm_value),
-		.out (ex__addr_adder_sum),
+		.out (ex__jump_target_addr),
 		.clk (clk)
 	);
+	wire [31:0] ex__jump_target_addr;
 
 	Mux2to1 alu_mux(
 		.input0 (wb_fwd2_mux_out),
@@ -303,15 +298,18 @@ module Cpu(
 		.select (ex__cu_ALUSrc),
 		.out (ex__alu_mux_out)
 	);
+	wire [31:0] ex__alu_mux_out;
 
 	Alu alu_main(
 		.alu_ctl (ex__alu_ctl),
 		.A (wb_fwd1_mux_out),
 		.B (ex__alu_mux_out),
 		.result (ex__alu_result),
-		.branch_enable (ex__alu_branch_enable),
+		.branch_active (ex__alu_branch_active),
 		.clk (clk)
 	);
+	wire [31:0] ex__alu_result;
+	wire ex__alu_branch_active;
 
 	Mux2to1 lui_mux(
 		.input0 (ex__alu_result),
@@ -319,6 +317,7 @@ module Cpu(
 		.select (ex__cu_Lui),
 		.out (ex__lui_result)
 	);
+	wire [31:0] ex__lui_result;
 
 	assign data_mem_addr = ex__lui_result;
 	assign data_mem_WrData = wb_fwd2_mux_out;
@@ -331,8 +330,8 @@ module Cpu(
 		mm_x__insn_rd <= ex__insn_rd;
 		mm__wb_fw2_mux_out <= wb_fwd2_mux_out;
 		mm_x__lui_result <= ex__lui_result;
-		mm__alu_branch_enable <= ex__alu_branch_enable;
-		mm_x__addr_adder_sum <= ex__addr_adder_sum;
+		mm__alu_branch_active <= ex__alu_branch_active;
+		mm_x__jump_target_addr <= ex__jump_target_addr;
 		mm__insn_addr <= ex_wb__insn_addr;
 		mm__predict <= ex__predict_out;
 
@@ -347,13 +346,13 @@ module Cpu(
 
 	reg [31:0] 	mm__wb_fw2_mux_out = 0;
 	reg [31:0] 	mm__insn_addr = 0; // @Cleanup: This doesn't get used? Is that right?
-	reg mm__alu_branch_enable = 0;
+	reg mm__alu_branch_active = 0;
 	reg mm__predict = 0;
 
 	reg [11:0] 	mm_x__insn_immI = 0;
 	reg [4:0] 	mm_x__insn_rd = 0;	
 	reg [31:0] 	mm_x__lui_result = 0;
-	reg [31:0] 	mm_x__addr_adder_sum = 0;
+	reg [31:0] 	mm_x__jump_target_addr = 0;
 	
 	`define X(_, x) reg mm__cu_``x = 0;
 	`EX_MEM__CU_MUX_X
@@ -364,18 +363,20 @@ module Cpu(
 	wire				mm_x__actual_branch_decision;
 
 	Branch_Decider branch_decide(
-		.Branch (mm__cu_Branch),
-		.Predicted (mm__predict),
-		.Branch_Enable (mm__alu_branch_enable),
-		.Jump (mm__cu_Jump),
-		.Mispredict (mistake_trigger),
-		.Decision (mm_x__actual_branch_decision),
-		.Branch_Jump_Trigger (pc_src)
+		.is_branch (mm__cu_Branch),
+		.is_jump (mm__cu_Jump),
+		.predicted (mm__predict),
+		.branch_active (mm__alu_branch_active),
+
+		.o_mispredict (mistake_trigger),
+		.o_should_branch (mm_x__actual_branch_decision),
+		.o_branch_jump_trigger (pc_src)
 	);
+	wire mistake_trigger;
 
 	Mux2to1 auipc_mux(
 		.input0 (mm_x__lui_result),
-		.input1 (mm_x__addr_adder_sum),
+		.input1 (mm_x__jump_target_addr),
 		.select (mm__cu_Auipc),
 		.out (mm__auipc_mux_out)
 	);
@@ -510,12 +511,6 @@ module Cpu(
 	// Branch Predictor
 	// ································································
 
-	wire [31:0]	pc_next;
-	wire [31:0]	branch_predictor_addr;
-	wire				predict;
-	wire [31:0]	branch_predictor_mux_out;
-	wire				mistake_trigger;
-
 	Branch_Predictor branch_predictor(
 		.clk (clk),
 		.dc_is_branch (dc__cu_out_Branch),
@@ -529,6 +524,8 @@ module Cpu(
 		.branch_addr (branch_predictor_addr),
 		.prediction (predict)
 	);
+	wire [31:0]	branch_predictor_addr;
+	wire				predict;
 
 	Mux2to1 branch_predictor_mux(
 		.input0 (fence_mux_out),
@@ -536,6 +533,7 @@ module Cpu(
 		.select (predict),
 		.out (branch_predictor_mux_out)
 	);
+	wire [31:0] branch_predictor_mux_out;
 
 	Mux2to1 mistaken_branch_mux(
 		.input0 (branch_predictor_mux_out),

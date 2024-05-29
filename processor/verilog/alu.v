@@ -14,12 +14,12 @@ module Alu(
 		input [31:0]		B,
 
 		output reg [31:0]	result,
-		output reg			branch_enable,
+		output reg			branch_active, // Whether the branch's required condition was satisfied.
 	);
 
 	initial begin
 		result = 32'b0;
-		branch_enable = 1'b0;
+		branch_active = 1'b0;
 	end
 
 	wire [31:0] out_add;
@@ -116,14 +116,14 @@ module Alu(
 
 	always @* begin
 		case (alu_ctl[6:4])
-			`ALUCTL_6to4_BEQ:	branch_enable = (result == 0);
-			`ALUCTL_6to4_BNE:	branch_enable = !(result == 0);
-			`ALUCTL_6to4_BLT:	branch_enable = ($signed(A) < $signed(B));
-			`ALUCTL_6to4_BGE:	branch_enable = ($signed(A) >= $signed(B));
-			`ALUCTL_6to4_BLTU:	branch_enable = ($unsigned(A) < $unsigned(B));
-			`ALUCTL_6to4_BGEU:	branch_enable = ($unsigned(A) >= $unsigned(B));
+			`ALUCTL_6to4_BEQ:	branch_active = (result == 0);
+			`ALUCTL_6to4_BNE:	branch_active = !(result == 0);
+			`ALUCTL_6to4_BLT:	branch_active = ($signed(A) < $signed(B));
+			`ALUCTL_6to4_BGE:	branch_active = ($signed(A) >= $signed(B));
+			`ALUCTL_6to4_BLTU:	branch_active = ($unsigned(A) < $unsigned(B));
+			`ALUCTL_6to4_BGEU:	branch_active = ($unsigned(A) >= $unsigned(B));
 
-			default: branch_enable = 1'b0;
+			default: branch_active = 1'b0;
 		endcase
 	end
 endmodule
