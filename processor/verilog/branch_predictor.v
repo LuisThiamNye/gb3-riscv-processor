@@ -23,7 +23,7 @@ module Branch_Predictor(
 
 	// We use a 2-bit saturating counter branch predictor.
 
-	parameter BRANCH_BUFFER_WIDTH = 8;
+	parameter BRANCH_BUFFER_WIDTH = 7;
 	reg [1:0] branch_buffer [(1<<BRANCH_BUFFER_WIDTH)-1:0];
 	`define BB_JUMP_STRONG 	2'b11
 	`define BB_JUMP_WEAK 		2'b10
@@ -34,14 +34,14 @@ module Branch_Predictor(
 
 	// reg [1:0]	s = 2'b00;
 	reg 				prev_mm_is_branch = 1'b0;
-	// reg [BRANCH_BUFFER_WIDTH-1:0]	prev_mm_branch_buffer_index;
+	reg 				prev_actual_branch_decision = 1'b0;
+	reg [BRANCH_BUFFER_WIDTH-1:0]	prev_mm_branch_buffer_index;
 
 	always @(negedge clk) begin
 		prev_mm_is_branch <= mm_is_branch;
-		// prev_mm_branch_buffer_index <= mm_insn_addr[(BRANCH_BUFFER_WIDTH-1)+2:2];
+		prev_actual_branch_decision <= actual_branch_decision;
+		prev_mm_branch_buffer_index <= mm_insn_addr[(BRANCH_BUFFER_WIDTH-1)+2:2];
 	end
-
-	wire [BRANCH_BUFFER_WIDTH-1:0] mm_branch_buffer_index = mm_insn_addr[(BRANCH_BUFFER_WIDTH-1)+2:2];
 
 	/*
 		Using this microarchitecture, branches can't occur consecutively
@@ -53,11 +53,11 @@ module Branch_Predictor(
 		if (prev_mm_is_branch) begin
 			// s[1] <= (s[1]&s[0]) | (s[0]&actual_branch_decision) | (s[1]&actual_branch_decision);
 			// s[0] <= (s[1]&(!s[0])) | ((!s[0])&actual_branch_decision) | (s[1]&actual_branch_decision);
-			case (branch_buffer[mm_branch_buffer_index])
-				`BB_JUMP_STRONG: branch_buffer[mm_branch_buffer_index] <= actual_branch_decision ? `BB_JUMP_STRONG : `BB_JUMP_WEAK;
-				`BB_JUMP_WEAK: branch_buffer[mm_branch_buffer_index] <= actual_branch_decision ? `BB_JUMP_STRONG : `BB_SKIP_WEAK;
-				`BB_SKIP_WEAK: branch_buffer[mm_branch_buffer_index] <= actual_branch_decision ? `BB_JUMP_WEAK : `BB_SKIP_STRONG;
-				`BB_SKIP_STRONG: branch_buffer[mm_branch_buffer_index] <= actual_branch_decision ? `BB_SKIP_WEAK : `BB_SKIP_STRONG;
+			case (branch_buffer[prev_mm_branch_buffer_index])
+				`BB_JUMP_STRONG: branch_buffer[prev_mm_branch_buffer_index] <= prev_actual_branch_decision ? `BB_JUMP_STRONG : `BB_JUMP_WEAK;
+				`BB_JUMP_WEAK: branch_buffer[prev_mm_branch_buffer_index] <= prev_actual_branch_decision ? `BB_JUMP_STRONG : `BB_SKIP_WEAK;
+				`BB_SKIP_WEAK: branch_buffer[prev_mm_branch_buffer_index] <= prev_actual_branch_decision ? `BB_JUMP_WEAK : `BB_SKIP_STRONG;
+				`BB_SKIP_STRONG: branch_buffer[prev_mm_branch_buffer_index] <= prev_actual_branch_decision ? `BB_SKIP_WEAK : `BB_SKIP_STRONG;
 			endcase
 		end
 	end
