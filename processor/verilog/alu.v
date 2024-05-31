@@ -23,36 +23,42 @@ module Alu(
 	end
 
 	wire [31:0] out_add;
-	wire [31:0] out_srl;
-	wire [31:0] out_sra;
-	wire [31:0] out_sll;
+	wire [31:0] out_sub;
+	// wire [31:0] out_srl;
+	// wire [31:0] out_sra;
+	// wire [31:0] out_sll;
 
-	Dsp_Adder_or_Subtractor dsp(
+	Adder adder(
 		.clk(clk),
-		.enable(1'b1),
-		.is_subtractor(alu_ctl[2]),
 		.input1(A),
 		.input2(B),
 		.out(out_add),
 	);
 
-	Alu_op_srl op_srl(
-		.A(A),
-		.B(B[4:0]),
-		.out(out_srl)
+	Subtractor subtractor(
+		.clk(clk),
+		.input1(A),
+		.input2(B),
+		.out(out_sub),
 	);
 
-	Alu_op_sra op_sra(
-		.A(A),
-		.B(B[4:0]),
-		.out(out_sra)
-	);
+	// Alu_op_srl op_srl(
+	// 	.A(A),
+	// 	.B(B[4:0]),
+	// 	.out(out_srl)
+	// );
 
-	Alu_op_sll op_sll(
-		.A(A),
-		.B(B[4:0]),
-		.out(out_sll)
-	);
+	// Alu_op_sra op_sra(
+	// 	.A(A),
+	// 	.B(B[4:0]),
+	// 	.out(out_sra)
+	// );
+
+	// Alu_op_sll op_sll(
+	// 	.A(A),
+	// 	.B(B[4:0]),
+	// 	.out(out_sll)
+	// );
 
 	always @* begin
 		case (alu_ctl[3:0])
@@ -66,19 +72,19 @@ module Alu(
 			`ALUCTL_3to0_ADD: result = out_add;
 
 			// SUBTRACT (the fields also matches all branches)
-			`ALUCTL_3to0_SUB: result = out_add;
+			`ALUCTL_3to0_SUB: result = out_sub;
 
 			// SLT (the fields also matches all the other SLT variants)
 			`ALUCTL_3to0_SLT: result = $signed(A) < $signed(B) ? 32'b1 : 32'b0;
 
 			// SRL (the fields also matches the other SRL variants)
-			`ALUCTL_3to0_SRL: result = out_srl;
+			`ALUCTL_3to0_SRL: result = A >> B[4:0];
 
 			// SRA (the fields also matches the other SRA variants)
-			`ALUCTL_3to0_SRA: result = out_sra;
+			`ALUCTL_3to0_SRA: result = $signed(A) >>> B[4:0];
 
 			// SLL (the fields also match the other SLL variants)
-			`ALUCTL_3to0_SLL: result = out_sll;
+			`ALUCTL_3to0_SLL: result = A << B[4:0];
 
 			// XOR (the fields also match other XOR variants)
 			`ALUCTL_3to0_XOR: result = A ^ B;

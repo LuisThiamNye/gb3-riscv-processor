@@ -40,6 +40,23 @@ module Adder(
 	);
 endmodule
 
+module Subtractor(
+		input					clk,
+		input [31:0]		input1,
+		input [31:0]		input2,
+		output [31:0]	out,
+	);
+
+	Dsp_Adder_or_Subtractor dsp_block(
+		.clk(clk),
+		.input1(input1),
+		.input2(input2),
+		.is_subtractor(1'b1),
+		.enable(1'b1),
+		.out(out),
+	);
+endmodule
+
 module Dsp_Adder_or_Subtractor(
 		input					clk,
 		input [31:0]		input1,
