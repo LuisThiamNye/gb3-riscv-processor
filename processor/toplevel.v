@@ -42,34 +42,34 @@ module top (output [7:0] led);
 
 	// We use the iCE40's hard primitive for the clock source.
 	// We can divide by 1, 2, 4, or 8.
-	SB_HFOSC #(.CLKHF_DIV("0b00")) OSCInst0 (
+	SB_HFOSC #(.CLKHF_DIV("0b10")) OSCInst0 (
 		.CLKHFEN(ENCLKHF),
 		.CLKHFPU(CLKHF_POWERUP),
-		.CLKHF(clk_osc)
+		.CLKHF(clk_main)
 	);
-	wire clk_osc; // 48 MHz
+	wire clk_main;
 
-	SB_PLL40_CORE #(
-		.FEEDBACK_PATH("SIMPLE"),
-		.DIVF(7'd5), // Multiply by 6
-		.DIVR(4'd10), // Divide by 11
-		.DIVQ(3'h0),
-		.FILTER_RANGE(3'h1),
-	) PllInst (
-		.RESETB(1'b1),
-		.BYPASS(1'b0),
-		.REFERENCECLK(clk_osc),
-		.PLLOUTGLOBAL(clk_pll),
-	);
-	wire clk_pll; // ~26 MHz
+	// SB_PLL40_CORE #(
+	// 	.FEEDBACK_PATH("SIMPLE"),
+	// 	.DIVF(7'd5), // Multiply by 6
+	// 	.DIVR(4'd10), // Divide by 11
+	// 	.DIVQ(3'h0),
+	// 	.FILTER_RANGE(3'h1),
+	// ) PllInst (
+	// 	.RESETB(1'b1),
+	// 	.BYPASS(1'b0),
+	// 	.REFERENCECLK(clk_osc),
+	// 	.PLLOUTGLOBAL(clk_pll),
+	// );
+	// wire clk_pll; // ~26 MHz
 
-	// Divide the PLL clock by two.
-	SB_DFF divider(
-		.C(clk_pll),
-		.D(~clk_main),
-		.Q(clk_main),
-	);
-	wire clk_main; // ~13 MHz
+	// // Divide the PLL clock by two.
+	// SB_DFF divider(
+	// 	.C(clk_pll),
+	// 	.D(~clk_main),
+	// 	.Q(clk_main),
+	// );
+	// wire clk_main; // ~13 MHz
 
 	wire clk_proc = (dataMem_clk_stall) ? 1'b1 : clk_main;
 
