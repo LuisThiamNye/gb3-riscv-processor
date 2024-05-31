@@ -16,5 +16,4 @@
 	`X(Jump) \
 	`X(Jalr) \
 	`X(Lui) \
-	`X(Auipc) \
-	`X(CSRR)
+	`X(Auipc)

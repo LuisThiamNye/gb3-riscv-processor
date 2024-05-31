@@ -22,7 +22,6 @@ module Control_Unit(
 	assign Lui = (~opcode[6]) & (opcode[5]) & (opcode[4]) & (~opcode[3]) & (opcode[2]);
 	assign Auipc = (~opcode[6]) & (~opcode[5]) & (opcode[4]) & (~opcode[3]) & (opcode[2]);
 	assign fence = (~opcode[5]) & opcode[3] & (opcode[2]);
-	assign CSRR = (opcode[6]) & (opcode[4]);
 endmodule
 
 module Alu_Control_Unit(
@@ -125,14 +124,6 @@ module Alu_Control_Unit(
 						endcase
 					3'b110: alu_ctl = 7'b0000001; // OR
 					3'b111: alu_ctl = 7'b0000000; // AND
-					default: alu_ctl = `ALUCTL_6to0_ILLEGAL;
-				endcase
-
-			`INSN_OPCODE_CSRR:
-				case (func_code[1:0]) // use lower 2 bits of func_code to determine operation
-					2'b01: alu_ctl = 7'b0001001; // CSRRW
-					2'b10: alu_ctl = 7'b0001010; // CSRRS
-					2'b11: alu_ctl = 7'b0001011; // CSRRC
 					default: alu_ctl = `ALUCTL_6to0_ILLEGAL;
 				endcase
 

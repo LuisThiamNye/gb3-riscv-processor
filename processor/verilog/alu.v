@@ -31,7 +31,6 @@ module Alu(
 	wire [31:0] out_sra;
 	wire [31:0] out_sll;
 	wire [31:0] out_xor;
-	wire [31:0] out_csrrc;
 
 	Adder adder(
 		.input1(A),
@@ -69,7 +68,6 @@ module Alu(
 	assign out_or = A | B;
 	assign out_slt = $signed(A) < $signed(B) ? 32'b1 : 32'b0;
 	assign out_xor = A ^ B;
-	assign out_csrrc = (~A) & B;
 
 	always @* begin
 		case (alu_ctl[3:0])
@@ -99,15 +97,6 @@ module Alu(
 
 			// XOR (the fields also match other XOR variants)
 			`ALUCTL_3to0_XOR: result = out_xor;
-
-			// CSRRW  only
-			`ALUCTL_3to0_CSRRW: result = A;
-
-			// CSRRS only
-			`ALUCTL_3to0_CSRRS: result = out_or;
-
-			// CSRRC only
-			`ALUCTL_3to0_CSRRC: result = out_csrrc;
 
 			// Should never happen.
 			default: result = 0;

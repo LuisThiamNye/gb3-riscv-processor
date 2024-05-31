@@ -42,22 +42,3 @@ module Register_File(
 	assign	rdDataA = ((wrAddr_buf == rdAddrA_buf) & write_buf & wrAddr_buf != 32'b0) ? wrData_buf : regDatA;
 	assign	rdDataB = ((wrAddr_buf == rdAddrB_buf) & write_buf & wrAddr_buf != 32'b0) ? wrData_buf : regDatB;
 endmodule
-
-module Csr_File ( // Control and Status Registers (CSRs)
-		input clk,
-		input write,
-		input [11:0] wrAddr_CSR,
-		input [31:0] wrVal_CSR,
-		input [11:0] rdAddr_CSR,
-		output reg[31:0] rdVal_CSR,
-	);
-
-	reg [31:0] csr_file [0:2**10-1];
-
-	always @(posedge clk) begin
-		if (write) begin
-			csr_file[wrAddr_CSR] <= wrVal_CSR;
-		end
-		rdVal_CSR <= csr_file[rdAddr_CSR];
-	end
-endmodule

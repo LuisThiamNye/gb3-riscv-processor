@@ -9,20 +9,20 @@ module Mux2to1(
 	assign out = (select) ? input1 : input0;
 endmodule
 
-module Mux2to1_11bit(
+module Mux2to1_10bit(
 		input	 select,
-		input [10:0] input0,
-		input [10:0] input1,
-		output [10:0] out,
+		input [9:0] input0,
+		input [9:0] input1,
+		output [9:0] out,
 	);
 	assign out = (select) ? input1 : input0;
 endmodule
 
-module Mux2to1_9bit(
+module Mux2to1_8bit(
 		input	 select,
-		input [8:0] input0,
-		input [8:0] input1,
-		output [8:0] out,
+		input [7:0] input0,
+		input [7:0] input1,
+		output [7:0] out,
 	);
 	assign out = (select) ? input1 : input0;
 endmodule

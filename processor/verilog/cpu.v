@@ -81,11 +81,8 @@ module Cpu(
 	wire [31:0]	dc__regA_out;
 	wire [31:0]	dc__regB_out;
 	wire [31:0]	dc__imm_out;
-	wire [31:0]	dc__regA_mux_out;
-	wire [31:0]	dc__regB_mux_out;
 	wire [4:0]	dc__regA_addrFwdFlush_mux_out;
 	wire [4:0]	dc__regB_addrFwdFlush_mux_out;
-	wire [31:0]	dc__rdValOut_CSR;
 	wire [3:0]	dc__dataMem_sign_mask;
 	wire [6:0]	dc__alu_ctl;
 
@@ -117,13 +114,12 @@ module Cpu(
 		`X(4, Branch) \
 		`X(5, MemRead) \
 		`X(6, MemWrite) \
-		`X(7, CSRR) \
-		`X(8, RegWrite) \
-		`X(9, MemtoReg) \
-		`X(10, Jump) \
+		`X(7, RegWrite) \
+		`X(8, MemtoReg) \
+		`X(9, Jump) \
 
-	wire [10:0] dc__cuflags;
-	wire [10:0] dc__cuflags_out;
+	wire [9:0] dc__cuflags;
+	wire [9:0] dc__cuflags_out;
 
 	`define X(i, x) `CU_FLAGS_ASSIGN(i, x, dc)
 	`DC_EX__CU_MUX_X
@@ -132,7 +128,7 @@ module Cpu(
 	`DC_EX__CU_MUX_X
 	`undef X
 
-	Mux2to1_11bit cont_mux(
+	Mux2to1_10bit cont_mux(
 		.input0(dc__cuflags),
 		.input1(11'b0),
 		.select(pc_src | mistake_trigger), // Used for flushing.
@@ -166,45 +162,6 @@ module Cpu(
 		.sign_mask (dc__dataMem_sign_mask)
 	);
 
-	Csr_File control_and_status_registers(
-		.clk (clk),
-		.write (wb__cu_CSRR), // TODO
-		.wrAddr_CSR (wb__insn_immI),
-		.wrVal_CSR (wb__lui_result),
-		.rdAddr_CSR (insn_mux_out[31:20]),
-		.rdVal_CSR (dc__rdValOut_CSR)
-	);
-
-	wire dc__CSRRI = dc__cu_CSRR & (dc__insn[14]);
-
-	Mux2to1 regA_mux(
-		.input0 (dc__regA_out),
-		.input1 ({27'b0, dc__insn[19:15]}),
-		.select (dc__CSRRI),
-		.out (dc__regA_mux_out)
-	);
-
-	Mux2to1 regB_mux(
-		.input0 (dc__regB_out),
-		.input1 (dc__rdValOut_CSR),
-		.select (dc__cu_CSRR),
-		.out (dc__regB_mux_out)
-	);
-
-	Mux2to1_5bit regA_AddrFwdFlush_mux( // TODO cleanup
-		.input0 ({dc__insn[19:15]}),
-		.input1 (5'b0),
-		.select (dc__CSRRI),
-		.out (dc__regA_addrFwdFlush_mux_out)
-	);
-
-	Mux2to1_5bit regB_AddrFwdFlush_mux( // TODO cleanup
-		.input0 ({dc__insn[24:20]}),
-		.input1 (5'b0),
-		.select (dc__cu_CSRR),
-		.out (dc__regB_addrFwdFlush_mux_out)
-	);
-
 	always @(posedge clk) begin
 		ex__insn_rd <= dc__insn[11:7];
 		ex__imm_value <= dc__imm_out;
@@ -214,10 +171,10 @@ module Cpu(
 
 		ex_wb__insn_immI <= dc__insn[31:20];
 		ex_wb__insn_addr <= dc__insn_addr;
-		ex_wb__regA_mux_out <= dc__regA_mux_out;
-		ex_wb__regB_mux_out <= dc__regB_mux_out;
-		ex_wb__regA_addrFwdFlush_mux_out <= dc__regA_addrFwdFlush_mux_out;
-		ex_wb__regB_addrFwdFlush_mux_out <= dc__regB_addrFwdFlush_mux_out;
+		ex_wb__regA_mux_out <= dc__regA_out;
+		ex_wb__regB_mux_out <= dc__regB_out;
+		ex_wb__regA_addrFwdFlush_mux_out <= dc__insn[19:15];
+		ex_wb__regB_addrFwdFlush_mux_out <= dc__insn[24:20];
 
 		`define X(i, x) ex__cu_``x <= dc__cuflags_out[i];
 		`DC_EX__CU_MUX_X
@@ -259,13 +216,12 @@ module Cpu(
 		`X(1, Branch) \
 		`X(2, MemRead) \
 		`X(3, MemWrite) \
-		`X(4, CSRR) \
-		`X(5, RegWrite) \
-		`X(6, MemtoReg) \
-		`X(7, Jump) \
+		`X(4, RegWrite) \
+		`X(5, MemtoReg) \
+		`X(6, Jump) \
 
-	wire [7:0] ex__cuflags;
-	wire [7:0] ex__cuflags_out;
+	wire [6:0] ex__cuflags;
+	wire [6:0] ex__cuflags_out;
 
 	`define X(i, x) `CU_FLAGS_ASSIGN(i, x, ex)
 	`EX_MEM__CU_MUX_X
@@ -276,7 +232,7 @@ module Cpu(
 
 	wire ex__predict_out;
 
-	Mux2to1_9bit ex_cont_mux(
+	Mux2to1_8bit ex_cont_mux(
 		.input0 ({ex__cuflags, ex__predict}),
 		.input1 (9'b0),
 		.select (pc_src),
@@ -360,7 +316,6 @@ module Cpu(
 	`undef X
 
 	wire [31:0]	mm__auipc_mux_out;
-	wire [31:0]	mm__mem_csrr_mux_out;
 	wire				mm_x__actual_branch_decision;
 
 	Branch_Decider branch_decide(
@@ -380,17 +335,10 @@ module Cpu(
 		.out (mm__auipc_mux_out)
 	);
 
-	Mux2to1 mem_csrr_mux(
-		.input0 (mm__auipc_mux_out),
-		.input1 (mm__wb_fw2_mux_out),
-		.select (mm__cu_CSRR),
-		.out (mm__mem_csrr_mux_out)
-	);
-
 	wire[31:0] mem_regwb_mux_out; // TODO copy of wb_mux but in mem stage, move back and cleanup
 	// A copy of the writeback mux, but in MEM stage //TODO move back and cleanup
 	Mux2to1 mem_regwb_mux(
-		.input0 (mm__mem_csrr_mux_out),
+		.input0 (mm__auipc_mux_out),
 		.input1 (data_mem_out),
 		.select (mm__cu_MemtoReg),
 		.out (mem_regwb_mux_out)
@@ -400,10 +348,9 @@ module Cpu(
 		wb__insn_immI <= mm_x__insn_immI;
 		wb__insn_rd <= mm_x__insn_rd;
 		wb__data_mem_out <= data_mem_out;
-		wb__mem_csrr_mux_out <= mm__mem_csrr_mux_out;
+		wb__mem_auipc_mux_out <= mm__auipc_mux_out;
 		wb__lui_result <= mm_x__lui_result;
 
-		wb__cu_CSRR <= mm__cu_CSRR;
 		wb__cu_RegWrite <= mm__cu_RegWrite;
 		wb__cu_MemtoReg <= mm__cu_MemtoReg;
 		wb__cu_Jump <= mm__cu_Jump;
@@ -416,10 +363,8 @@ module Cpu(
 	reg [11:0] 	wb__insn_immI = 0;
 	reg [4:0] 	wb__insn_rd = 0;
 	reg [31:0] 	wb__data_mem_out = 0;
-	reg [31:0] 	wb__mem_csrr_mux_out = 0;
+	reg [31:0] 	wb__mem_auipc_mux_out = 0;
 	reg [31:0] 	wb__lui_result = 0;
-	reg [3:0] 	wb__cu1 = 0;
-	reg wb__cu_CSRR = 0;
 	reg wb__cu_RegWrite = 0;
 	reg wb__cu_MemtoReg = 0;
 	reg wb__cu_Jump = 0;
@@ -440,7 +385,7 @@ module Cpu(
 	wire [31:0]	wb_fwd2_mux_out;
 
 	Mux2to1 wb_mux(
-		.input0 (wb__mem_csrr_mux_out),
+		.input0 (wb__mem_auipc_mux_out),
 		.input1 (wb__data_mem_out),
 		.select (wb__cu_MemtoReg),
 		.out (wb__mux_out)
@@ -460,11 +405,6 @@ module Cpu(
 		.WB_RegWriteAddr (wb__insn_rd),
 		.MEM_RegWrite (mm__cu_RegWrite),
 		.WB_RegWrite (wb__cu_RegWrite),
-		.EX_CSRR_Addr (ex_wb__insn_immI),
-		.MEM_CSRR_Addr (mm_x__insn_immI),
-		.WB_CSRR_Addr (wb__insn_immI),
-		.MEM_CSRR (mm__cu_CSRR),
-		.WB_CSRR (wb__cu_CSRR),
 		.MEM_fwd1 (wb__mfwd1),
 		.MEM_fwd2 (wb__mfwd2),
 		.WB_fwd1 (wb__wfwd1),

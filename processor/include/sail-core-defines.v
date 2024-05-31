@@ -74,9 +74,9 @@
 `define ALUCTL_6to0_SRA			7'b0000100
 `define ALUCTL_6to0_OR			7'b0000001
 `define ALUCTL_6to0_AND			7'b0000000
-`define ALUCTL_6to0_CSRRW		7'b0001001
-`define ALUCTL_6to0_CSRRS		7'b0001010
-`define ALUCTL_6to0_CSRRC		7'b0001011
+// `define ALUCTL_6to0_CSRRW		7'b0001001
+// `define ALUCTL_6to0_CSRRS		7'b0001010
+// `define ALUCTL_6to0_CSRRC		7'b0001011
 `define ALUCTL_6to0_ILLEGAL		7'b0001111
 
 
@@ -118,9 +118,9 @@
 `define ALUCTL_3to0_SRA			4'b0100
 `define ALUCTL_3to0_OR			4'b0001
 `define ALUCTL_3to0_AND			4'b0000
-`define ALUCTL_3to0_CSRRW		4'b1001
-`define ALUCTL_3to0_CSRRS		4'b1010
-`define ALUCTL_3to0_CSRRC		4'b1011
+// `define ALUCTL_3to0_CSRRW		4'b1001
+// `define ALUCTL_3to0_CSRRS		4'b1010
+// `define ALUCTL_3to0_CSRRC		4'b1011
 `define ALUCTL_3to0_ILLEGAL		4'b1111
 
 
@@ -162,9 +162,9 @@
 `define ALUCTL_6to4_SRA			3'b000
 `define ALUCTL_6to4_OR			3'b000
 `define ALUCTL_6to4_AND			3'b000
-`define ALUCTL_6to4_CSRRW		3'b000
-`define ALUCTL_6to4_CSRRS		3'b000
-`define ALUCTL_6to4_CSRRC		3'b000
+// `define ALUCTL_6to4_CSRRW		3'b000
+// `define ALUCTL_6to4_CSRRS		3'b000
+// `define ALUCTL_6to4_CSRRC		3'b000
 `define ALUCTL_6to4_ILLEGAL		3'b000
 
 
@@ -211,6 +211,6 @@ Relation to the funct7 and funct3 fields of RISC-V ISA: FuncCode is
 funct3 with bit 5 of the funct7 (the only bit that changes in the
 RV32I isa) added on as the MSB.
 */
-`define INSN_FUNCCODE_1to0_CSRRW			2'b01
-`define INSN_FUNCCODE_1to0_CSRRS			2'b10
-`define INSN_FUNCCODE_1to0_CSRRC			2'b11
+// `define INSN_FUNCCODE_1to0_CSRRW			2'b01
+// `define INSN_FUNCCODE_1to0_CSRRS			2'b10
+// `define INSN_FUNCCODE_1to0_CSRRC			2'b11
