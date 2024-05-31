@@ -23,23 +23,17 @@ module Alu(
 	end
 
 	wire [31:0] out_add;
-	wire [31:0] out_sub;
 	wire [31:0] out_srl;
 	wire [31:0] out_sra;
 	wire [31:0] out_sll;
 
-	Adder adder(
+	Dsp_Adder_or_Subtractor dsp(
+		.clk(clk),
+		.enable(1'b1),
+		.is_subtractor(alu_ctl[2]),
 		.input1(A),
 		.input2(B),
 		.out(out_add),
-		.clk(clk)
-	);
-
-	Subtractor subtractor(
-		.input1(A),
-		.input2(B),
-		.out(out_sub),
-		.clk(clk)
 	);
 
 	Alu_op_srl op_srl(
@@ -72,7 +66,7 @@ module Alu(
 			`ALUCTL_3to0_ADD: result = out_add;
 
 			// SUBTRACT (the fields also matches all branches)
-			`ALUCTL_3to0_SUB: result = out_sub;
+			`ALUCTL_3to0_SUB: result = out_add;
 
 			// SLT (the fields also matches all the other SLT variants)
 			`ALUCTL_3to0_SLT: result = $signed(A) < $signed(B) ? 32'b1 : 32'b0;
