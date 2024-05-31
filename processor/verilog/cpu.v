@@ -229,14 +229,14 @@ module Cpu #(
 		.input0 (wb_x__rs2_fwd_value),
 		.input1 (ex__imm_value),
 		.select (ex__cu_AluImmediateOperand),
-		.out (ex__alu_mux_out)
+		.out (ex__alu_operand_2)
 	);
-	wire [31:0]	ex__alu_mux_out;
+	wire [31:0]	ex__alu_operand_2;
 
 	Alu alu_main(
 		.alu_ctl (ex__alu_ctl),
 		.A (wb_x__rs1_fwd_value),
-		.B (ex__alu_mux_out),
+		.B (ex__alu_operand_2),
 		.result (ex__alu_result),
 		.branch_active (ex__alu_branch_active),
 		.clk (clk)
