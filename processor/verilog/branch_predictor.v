@@ -1,18 +1,29 @@
-module Branch_Predictor(
+`include "include/defines.v"
+
+module Branch_Predictor #(
+		parameter INSN_INDEX_WIDTH = `INSN_INDEX_WIDTH
+	)(
 		input		clk,
 
 		// From the decode stage:
 		input		dc_is_branch,
-		input [31:0]	insn_addr,
+		input [INSN_INDEX_WIDTH-1:0]	insn_index,
 		input [31:0]	imm_offset,
 
 		// From the memory stage:
 		input		actual_branch_decision,
 		input		mm_is_branch,
 
-		output [31:0]	branch_addr,
+		output [INSN_INDEX_WIDTH-1:0]	jump_target_index,
 		output				prediction,
 	);
+
+	// Adder offset_adder(
+	// 	.input1(insn_index),
+	// 	.input2(imm_offset[INSN_INDEX_WIDTH-1+2:2]),
+	// 	.out(jump_target_index),
+	// );
+	assign jump_target_index = insn_index + imm_offset[INSN_INDEX_WIDTH-1+2:2]; // @NonDSPAdd: Could use a 16-bit DSP adder, but we need to consider the timing of clock signals.
 
 	reg [1:0]	s = 2'b00;
 	reg mm_is_branch_reg = 1'b0;
@@ -34,11 +45,6 @@ module Branch_Predictor(
 		end
 	end
 
-	Adder offset_adder(
-		.input1(insn_addr),
-		.input2(imm_offset),
-		.out(branch_addr),
-	);
 	assign prediction = s[1] & dc_is_branch;
 endmodule
 
@@ -47,7 +53,7 @@ endmodule
 module Branch_Decider (
 		// is_jump and is_branch are mutually exclusive.
 		input 	is_branch, // e.g. BEQ, BNE..
-		input 	is_jump, // e.g. JAL, JALR
+		input 	is_jump, // JAL, JALR
 		input 	predicted,
 		input 	branch_active, // Whether the branch's required condition was satisfied.
 		// Even though branch_active is only ever high when the instruction is flagged as Branch, we still need to consider 'is_branch' which could be zero when the pipeline is being flushed.

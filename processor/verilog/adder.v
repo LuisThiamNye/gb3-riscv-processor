@@ -1,6 +1,28 @@
 // The DSP block parameters are configured according to "add_sub_32_bypassed_unsigned".
 // See SBTICETechnologyLibrary201701.pdf, page 142.
 
+// `define DSP_ADDER_ENABLE
+
+`ifndef DSP_ADDER_ENABLE
+module Adder(
+		input					clk,
+		input [31:0]		input1,
+		input [31:0]		input2,
+		output [31:0]	out,
+	);
+	assign out = input1 + input2;
+endmodule
+module Subtractor(
+		input					clk,
+		input [31:0]		input1,
+		input [31:0]		input2,
+		output [31:0]	out,
+	);
+	assign out = input1 - input2;
+endmodule
+
+`else
+
 module Adder(
 		input					clk,
 		input [31:0]		input1,
@@ -125,3 +147,5 @@ module Subtractor(
 	defparam dsp_block.A_SIGNED = 1'b0;
 	defparam dsp_block.B_SIGNED = 1'b0;
 endmodule
+
+`endif // DSP_ADDER_ENABLE

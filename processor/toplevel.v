@@ -37,12 +37,8 @@
 
 // Top level entity, linking cpu with data and instruction memory.
 module top (output [7:0] led);
-	wire		clk_proc;
-	wire		data_clk_stall;
-	
-	wire		clk;
-	reg		ENCLKHF		= 1'b1;	// Clock enable
-	reg		CLKHF_POWERUP	= 1'b1;	// Power up the HFOSC circuit
+	reg ENCLKHF		= 1'b1;	// Clock enable
+	reg CLKHF_POWERUP	= 1'b1;	// Power up the HFOSC circuit
 
 	// We use the iCE40's hard primitive for the clock source.
 	// We can divide by 1, 2, 4, or 8.
@@ -51,46 +47,50 @@ module top (output [7:0] led);
 		.CLKHFPU(CLKHF_POWERUP),
 		.CLKHF(clk)
 	);
+	wire clk;
 
-	// Memory interface
-	wire[31:0]	insn_in;
-	wire[31:0]	insn_out;
-	wire[31:0]	data_out;
-	wire[31:0]	data_addr;
-	wire[31:0]	data_WrData;
-	wire		data_memwrite;
-	wire		data_memread;
-	wire[3:0]	data_sign_mask;
+	wire clk_proc = (dataMem_clk_stall) ? 1'b1 : clk;
 
 	Cpu processor(
 		.clk(clk_proc),
-		.insn_mem_in(insn_in),
-		.insn_mem_out(insn_out),
-		.data_mem_out(data_out),
-		.data_mem_addr(data_addr),
-		.data_mem_WrData(data_WrData),
-		.data_mem_memwrite(data_memwrite),
-		.data_mem_memread(data_memread),
-		.data_mem_sign_mask(data_sign_mask)
-	);
+		.insnMem_out(insnMem_out),
+		.dataMem_out(dataMem_out),
 
-	Instruction_Memory insn_mem( 
-		.addr(insn_in), 
-		.out(insn_out),
-		.clk(clk_proc)
+		.insnMem_index(insnMem_index),
+		.dataMem_addr(dataMem_addr),
+		.dataMem_write_data(dataMem_write_data),
+		.dataMem_memwrite(dataMem_memwrite),
+		.dataMem_memread(dataMem_memread),
+		.dataMem_type_mask(dataMem_type_mask)
 	);
+	wire [`INSN_INDEX_WIDTH-1:0]	insnMem_index;
+	wire [31:0]	dataMem_addr;
+	wire [31:0]	dataMem_write_data;
+	wire				dataMem_memwrite;
+	wire				dataMem_memread;
+	wire [3:0]	dataMem_type_mask;
 
-	Data_Memory data_mem_inst(
+	Instruction_Memory insnMem( 
+		// .clk(clk_proc),
+		.insn_index(insnMem_index), 
+		.out(insnMem_out),
+	);
+	wire[31:0]	insnMem_out;
+
+	Data_Memory dataMem(
 		.clk(clk),
-		.addr(data_addr),
-		.write_data(data_WrData),
-		.memwrite(data_memwrite), 
-		.memread(data_memread), 
-		.read_data(data_out),
-		.sign_mask(data_sign_mask),
-		.led(led),
-		.clk_stall(data_clk_stall)
-	);
+		.addr(dataMem_addr),
+		.write_data(dataMem_write_data),
+		.memwrite(dataMem_memwrite), 
+		.memread(dataMem_memread), 
+		.type_mask(dataMem_type_mask),
 
-	assign clk_proc = (data_clk_stall) ? 1'b1 : clk;
+		// Outputs:
+		.read_data(dataMem_out),
+		.led(led),
+		.clk_stall(dataMem_clk_stall),
+	);
+	wire [31:0]	dataMem_out;
+	wire dataMem_clk_stall;
+
 endmodule

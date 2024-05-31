@@ -12,7 +12,7 @@
 	`X(MemWrite) \
 	`X(MemRead) \
 	`X(Branch) \
-	`X(ALUSrc) \
+	`X(AluImmediateOperand) \
 	`X(Jump) \
 	`X(Jalr) \
 	`X(Lui) \

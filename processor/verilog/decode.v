@@ -11,17 +11,21 @@ module Control_Unit(
 		output fence,
 	);
 
+	// @TODO Can we minimise this now that CSR is gone?
 	assign MemtoReg = (~opcode[5]) & (~opcode[4]) & (~opcode[3]) & (opcode[0]);
 	assign RegWrite = ((~(opcode[4] | opcode[5])) | opcode[2] | opcode[4]) & opcode[0];
 	assign MemWrite = (~opcode[6]) & (opcode[5]) & (~opcode[4]);
 	assign MemRead = (~opcode[5]) & (~opcode[4]) & (~opcode[3]) & (opcode[1]);
+
 	assign Branch = (opcode[6]) & (~opcode[4]) & (~opcode[2]);
-	assign ALUSrc = ~(opcode[6] | opcode[4]) | (~opcode[5]);
-	assign Jump = (opcode[6]) & (opcode[5]) & (~opcode[4]) & (opcode[2]);
+	assign Jump = (opcode[6]) & (opcode[5]) & (~opcode[4]) & (opcode[2]); // JAL or JALR.
 	assign Jalr = (opcode[6]) & (opcode[5]) & (~opcode[4]) & (~opcode[3]) & (opcode[2]);
 	assign Lui = (~opcode[6]) & (opcode[5]) & (opcode[4]) & (~opcode[3]) & (opcode[2]);
 	assign Auipc = (~opcode[6]) & (~opcode[5]) & (opcode[4]) & (~opcode[3]) & (opcode[2]);
-	assign fence = (~opcode[5]) & opcode[3] & (opcode[2]);
+	assign fence = (~opcode[5]) & opcode[3] & (opcode[2]); // FENCE or FENCE.I
+
+	// Determines whether the source of the second ALU operand is a register or an immediate.
+	assign AluImmediateOperand = ~(opcode[6] | opcode[4]) | (~opcode[5]);
 endmodule
 
 module Alu_Control_Unit(
@@ -68,7 +72,7 @@ module Alu_Control_Unit(
 
 			// Loads, I-Type
 			`INSN_OPCODE_LOAD:
-				case (func_code[2:0]) // @Resources: All these ALUCTL constants are the same.
+				case (func_code[2:0]) // @TODO @Resources: All these ALUCTL constants are the same.
 					3'b000: alu_ctl = `ALUCTL_6to0_LB; // LB
 					3'b001: alu_ctl = `ALUCTL_6to0_LH; // LH
 					3'b010: alu_ctl = `ALUCTL_6to0_LW; // LW

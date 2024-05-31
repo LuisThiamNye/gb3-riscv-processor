@@ -1,23 +1,23 @@
 module Forwarding_Unit(
 		input [4:0]	rs1,
 		input [4:0]	rs2,
-		input [4:0]	MEM_RegWriteAddr,
-		input [4:0]	WB_RegWriteAddr,
-		input				MEM_RegWrite,
-		input				WB_RegWrite,
+		input [4:0]	mem_rd_index, // mem_ refers to the MEM stage.
+		input [4:0]	wb_rd_index, // wb_ refers to the WB stage.
+		input				mem_cu_RegWrite,
+		input				wb_cu_RegWrite,
 
-		output		MEM_fwd1,
-		output		MEM_fwd2,
-		output		WB_fwd1,
-		output		WB_fwd2,
+		output		mem_fwd1,
+		output		mem_fwd2,
+		output		wb_fwd1,
+		output		wb_fwd2,
 	);
 
 	// If data hazard detected, assign RegWrite to decide if result MEM or WB stage should be rerouted to ALU input.
-	assign MEM_fwd1 = (MEM_RegWriteAddr != 5'b0 && MEM_RegWriteAddr ==  rs1)?MEM_RegWrite:1'b0;
-	assign MEM_fwd2 = (MEM_RegWriteAddr != 5'b0 && MEM_RegWriteAddr ==  rs2 && MEM_RegWrite == 1'b1) ? 1'b1 : 1'b0;
+	assign mem_fwd1 = (mem_rd_index != 5'b0 && mem_rd_index ==  rs1) ? mem_cu_RegWrite : 1'b0;
+	assign mem_fwd2 = (mem_rd_index != 5'b0 && mem_rd_index ==  rs2 && mem_cu_RegWrite == 1'b1) ? 1'b1 : 1'b0;
 
 	// From wb stage.
-	assign WB_fwd1 = (WB_RegWriteAddr != 5'b0 && WB_RegWriteAddr ==  rs1 && WB_RegWriteAddr != MEM_RegWriteAddr)?WB_RegWrite:1'b0;
-	assign WB_fwd2 = (WB_RegWriteAddr != 5'b0 && WB_RegWriteAddr ==  rs2 && WB_RegWrite == 1'b1 && WB_RegWriteAddr != MEM_RegWriteAddr) ? 1'b1 : 1'b0;
+	assign wb_fwd1 = (wb_rd_index != 5'b0 && wb_rd_index ==  rs1 && wb_rd_index != mem_rd_index) ? wb_cu_RegWrite:1'b0;
+	assign wb_fwd2 = (wb_rd_index != 5'b0 && wb_rd_index ==  rs2 && wb_cu_RegWrite == 1'b1 && wb_rd_index != mem_rd_index) ? 1'b1 : 1'b0;
 
 endmodule

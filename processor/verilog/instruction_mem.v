@@ -1,8 +1,8 @@
 `include "include/defines.v"
 
 module Instruction_Memory(
-		input [31:0]		addr,
-		input 				clk,
+		// input clk,
+		input [`INSN_INDEX_WIDTH-1:0]	insn_index,
 		output /*reg*/ [31:0]	out,
 	);
 
@@ -19,7 +19,7 @@ module Instruction_Memory(
 	end
 
 	// always @(posedge clk) begin
-	// 	out <= instruction_memory[addr[`INSN_INDEX_WIDTH+1:2]];
+	// 	out <= instruction_memory[insn_index];
 	// end
-	assign out = instruction_memory[addr[`INSN_INDEX_WIDTH+1:2]];
+	assign out = instruction_memory[insn_index];
 endmodule
