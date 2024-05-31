@@ -24,13 +24,9 @@ module Alu(
 
 	wire [31:0] out_add;
 	wire [31:0] out_sub;
-	wire [31:0] out_and;
-	wire [31:0] out_or;
-	wire [31:0] out_slt;
 	wire [31:0] out_srl;
 	wire [31:0] out_sra;
 	wire [31:0] out_sll;
-	wire [31:0] out_xor;
 
 	Adder adder(
 		.input1(A),
@@ -64,18 +60,13 @@ module Alu(
 		.out(out_sll)
 	);
 
-	assign out_and = A & B;
-	assign out_or = A | B;
-	assign out_slt = $signed(A) < $signed(B) ? 32'b1 : 32'b0;
-	assign out_xor = A ^ B;
-
 	always @* begin
 		case (alu_ctl[3:0])
 			// AND (the fields also match ANDI and LUI)
-			`ALUCTL_3to0_AND: result = out_and;
+			`ALUCTL_3to0_AND: result = A & B;
 
 			// OR (the fields also match ORI)
-			`ALUCTL_3to0_OR: result = out_or;
+			`ALUCTL_3to0_OR: result = A | B;
 
 			// ADD (the fields also match AUIPC, all loads, all stores, and ADDI)
 			`ALUCTL_3to0_ADD: result = out_add;
@@ -84,7 +75,7 @@ module Alu(
 			`ALUCTL_3to0_SUB: result = out_sub;
 
 			// SLT (the fields also matches all the other SLT variants)
-			`ALUCTL_3to0_SLT: result = out_slt;
+			`ALUCTL_3to0_SLT: result = $signed(A) < $signed(B) ? 32'b1 : 32'b0;
 
 			// SRL (the fields also matches the other SRL variants)
 			`ALUCTL_3to0_SRL: result = out_srl;
@@ -96,7 +87,7 @@ module Alu(
 			`ALUCTL_3to0_SLL: result = out_sll;
 
 			// XOR (the fields also match other XOR variants)
-			`ALUCTL_3to0_XOR: result = out_xor;
+			`ALUCTL_3to0_XOR: result = A ^ B;
 
 			// Should never happen.
 			default: result = 0;
