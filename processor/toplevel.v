@@ -45,23 +45,24 @@ module top (output [7:0] led);
 	SB_HFOSC #(.CLKHF_DIV("0b10")) OSCInst0 (
 		.CLKHFEN(ENCLKHF),
 		.CLKHFPU(CLKHF_POWERUP),
-		.CLKHF(clk_main)
+		.CLKHF(clk_osc)
 	);
-	wire clk_main;
+	wire clk_osc;
 
 	// SB_PLL40_CORE #(
 	// 	.FEEDBACK_PATH("SIMPLE"),
-	// 	.DIVF(7'd5), // Multiply by 6
-	// 	.DIVR(4'd10), // Divide by 11
+	// 	.DIVF(7'd0), // Multiply by 1
+	// 	.DIVR(4'd2), // Divide by 3
 	// 	.DIVQ(3'h0),
 	// 	.FILTER_RANGE(3'h1),
 	// ) PllInst (
 	// 	.RESETB(1'b1),
 	// 	.BYPASS(1'b0),
 	// 	.REFERENCECLK(clk_osc),
-	// 	.PLLOUTGLOBAL(clk_pll),
+	// 	.PLLOUTGLOBAL(clk_main),
 	// );
-	// wire clk_pll; // ~26 MHz
+	// wire clk_main; // 16 MHz
+	wire clk_main = clk_osc;
 
 	// // Divide the PLL clock by two.
 	// SB_DFF divider(

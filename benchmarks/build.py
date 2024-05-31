@@ -40,6 +40,14 @@ elif prog_name == "p":
 	p = subprocess.run(["icepack", "../build/sail.asc", "../build/design.bin"], cwd="../processor")
 	if p.returncode != 0:  exit(p.returncode)
 
+elif prog_name == "pnr":
+	BUILD_DIR = "../build"
+	CPU_DIR = "../processor"
+	p = subprocess.run(["yosys", "-q", "-l", BUILD_DIR+"/yosys_output.txt", "./yscripts/sail.ys"], cwd=CPU_DIR)
+	if p.returncode != 0:  exit(p.returncode)
+	p = subprocess.run(["nextpnr-ice40", "--up5k", "--package", "uwg30", "--json", BUILD_DIR+"/sail.json", "--pcf", "./pcf/sail.pcf", "--asc", BUILD_DIR+"/sail.asc", "-q", "-l", BUILD_DIR+"/nextpnr_log.txt", * args[2:]], cwd=CPU_DIR)
+	if p.returncode != 0:  exit(p.returncode)
+
 elif action == None:
 	mf = read_entire_file("Makefile.template")
 	write_entire_file(build_dir+"/Makefile", mf)
