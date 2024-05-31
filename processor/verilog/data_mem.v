@@ -114,26 +114,35 @@ module Data_Memory (
 					// end
 					// else
 					// if (memwrite) begin
-						if (type_mask[2]) begin // Assume all Word writes are 4-byte aligned.
-							data_block[aligned_word_index][31:16] <= write_data[31:16];
-						end else if (addr[1]) begin
-							if (type_mask[1]) begin // Assume all Halfword writes are 2-byte aligned.
-								data_block[aligned_word_index][31:16] <= write_data[15:0];
-							end else if (addr[0]) begin
-								data_block[aligned_word_index][31:24] <= write_data[7:0];
-							end else begin
-								data_block[aligned_word_index][23:16] <= write_data[7:0];
-							end
-						end
-						if (!addr[1]) begin // Address is on the lower halfword.
-							if (type_mask[1]) begin // Word or Halfword.
-								data_block[aligned_word_index][15:0] <= write_data[15:0];
-							end else if (addr[0]) begin
-								data_block[aligned_word_index][15:8] <= write_data[7:0];
-							end else begin
-								data_block[aligned_word_index][7:0] <= write_data[7:0];
-							end
-						end
+						// if (type_mask[2]) begin // Assume all Word writes are 4-byte aligned.
+						// 	data_block[aligned_word_index][31:16] <= write_data[31:16];
+						// end else if (addr[1]) begin
+						// 	if (type_mask[1]) begin // Assume all Halfword writes are 2-byte aligned.
+						// 		data_block[aligned_word_index][31:16] <= write_data[15:0];
+						// 	end else if (addr[0]) begin
+						// 		data_block[aligned_word_index][31:24] <= write_data[7:0];
+						// 	end else begin
+						// 		data_block[aligned_word_index][23:16] <= write_data[7:0];
+						// 	end
+						// end
+						// if (!addr[1]) begin // Address is on the lower halfword.
+						// 	if (type_mask[1]) begin // Word or Halfword.
+						// 		data_block[aligned_word_index][15:0] <= write_data[15:0];
+						// 	end else if (addr[0]) begin
+						// 		data_block[aligned_word_index][15:8] <= write_data[7:0];
+						// 	end else begin
+						// 		data_block[aligned_word_index][7:0] <= write_data[7:0];
+						// 	end
+						// end
+						casez ({type_mask[2:1], addr[1:0]})
+							4'b1???: data_block[aligned_word_index] <= write_data;
+							4'b011?: data_block[aligned_word_index][31:16] <= write_data[15:0];
+							4'b010?: data_block[aligned_word_index][15:0] <= write_data[15:0];
+							4'b0011: data_block[aligned_word_index][31:24] <= write_data[7:0];
+							4'b0010: data_block[aligned_word_index][23:16] <= write_data[7:0];
+							4'b0001: data_block[aligned_word_index][15:8] <= write_data[7:0];
+							4'b0000: data_block[aligned_word_index][7:0] <= write_data[7:0];
+						endcase
 					// end
 				end
 				else if(memread) begin
