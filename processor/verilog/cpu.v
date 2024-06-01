@@ -1,9 +1,12 @@
 `include "../include/defines.v"
+`include "../include/sail-core-defines.v"
 
 module Cpu #(
 		parameter INSN_INDEX_WIDTH = `INSN_INDEX_WIDTH
 	)(
 		input clk,
+		input clk_main,
+		input proc_stalled,
 
 		input [31:0] 	insnMem_out,
 		output [INSN_INDEX_WIDTH-1:0] 	insnMem_index,
@@ -14,6 +17,8 @@ module Cpu #(
 		output 				dataMem_memwrite,
 		output 				dataMem_memread,
 		output [3:0] 	dataMem_type_mask,
+
+		output alu_stall,
 	);
 
 	//
@@ -156,7 +161,12 @@ module Cpu #(
 		`define X(i, x) ex__cu_``x <= dc__cuflags_out[i];
 		`DC_EX__CU_MUX_X
 		`undef X
+
+		ex__alu_stalled <= dc__alu_stalled;
 	end
+
+	// wire dc__alu_stalled = dc__alu_ctl[3:0] == `ALUCTL_3to0_ADD || dc__alu_ctl[3:0] == `ALUCTL_3to0_SRL || dc__alu_ctl[3:0] == `ALUCTL_3to0_SRA || dc__alu_ctl[3:0] == `ALUCTL_3to0_SLL;
+	wire dc__alu_stalled = dc__alu_ctl[3:0] == `ALUCTL_3to0_ADD;
 
 	//
 	// Execute stage
@@ -167,6 +177,7 @@ module Cpu #(
 	reg [6:0] 	ex__alu_ctl = 0;
 	reg [31:0] 	ex__imm_value = 0;
 	reg ex__predict = 0;
+	reg ex__alu_stalled = 0;
 	
 	reg [11:0] 	ex_wb__insn_immI = 0;
 	reg [INSN_INDEX_WIDTH-1:0] 	ex_x__insn_index = 0;
@@ -239,7 +250,12 @@ module Cpu #(
 		.B (ex__alu_operand_2),
 		.result (ex__alu_result),
 		.branch_active (ex__alu_branch_active),
-		.clk (clk)
+		.clk (clk),
+		.clk_main (clk_main),
+		.alu_stall (alu_stall),
+		.alu_stall_type (ex__alu_stalled),
+		.dc__alu_stalled (dc__alu_stalled),
+		.proc_stalled (proc_stalled),
 	);
 	wire [31:0]	ex__alu_result;
 	wire ex__alu_branch_active;

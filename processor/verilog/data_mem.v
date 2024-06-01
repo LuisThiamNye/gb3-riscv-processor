@@ -3,6 +3,7 @@
 // This implementation assumes that loads and stores are naturally aligned.
 module Data_Memory (
 		input				clk,
+		input				proc_stalled,
 		input [31:0]	addr,
 		input [31:0]	write_data,
 		input				memwrite,
@@ -23,7 +24,6 @@ module Data_Memory (
 	parameter IDLE = 0;
 	parameter READ_BUFFER = 1;
 	parameter READ = 2;
-	parameter WRITE = 3;
 
 	// Line buffer. Memory is read into this address.
 	reg [31:0] word_buf;
@@ -33,9 +33,6 @@ module Data_Memory (
 
 	// Type mask buffer - sign and size
 	reg [3:0] type_mask_buf;
-
-	reg memread_buf;
-	reg [31:0] write_data_buffer;
 
 	// Block memory registers
 	reg [31:0] data_block[0:`DATA_BLOCK_N_WORDS-1];
@@ -50,29 +47,29 @@ module Data_Memory (
 	wire [7:0] buf1 = word_buf[15:8];
 	wire [7:0] buf0 = word_buf[7:0];
 
-	// Byte select decoder
-	wire bdec_sig0 = (~addr_buf_byte_offset[1]) & (~addr_buf_byte_offset[0]);
-	wire bdec_sig1 = (~addr_buf_byte_offset[1]) & (addr_buf_byte_offset[0]);
-	wire bdec_sig2 = (addr_buf_byte_offset[1]) & (~addr_buf_byte_offset[0]);
-	wire bdec_sig3 = (addr_buf_byte_offset[1]) & (addr_buf_byte_offset[0]);
+	// // Byte select decoder
+	// wire bdec_sig0 = (~addr_buf_byte_offset[1]) & (~addr_buf_byte_offset[0]);
+	// wire bdec_sig1 = (~addr_buf_byte_offset[1]) & (addr_buf_byte_offset[0]);
+	// wire bdec_sig2 = (addr_buf_byte_offset[1]) & (~addr_buf_byte_offset[0]);
+	// wire bdec_sig3 = (addr_buf_byte_offset[1]) & (addr_buf_byte_offset[0]);
 
-	// Constructing the word to be replaced for write byte
-	wire [7:0] byte_r0 = (bdec_sig0==1'b1) ? write_data_buffer[7:0] : buf0;
-	wire [7:0] byte_r1 = (bdec_sig1==1'b1) ? write_data_buffer[7:0] : buf1;
-	wire [7:0] byte_r2 = (bdec_sig2==1'b1) ? write_data_buffer[7:0] : buf2;
-	wire [7:0] byte_r3 = (bdec_sig3==1'b1) ? write_data_buffer[7:0] : buf3;
+	// // Constructing the word to be replaced for write byte
+	// wire [7:0] byte_r0 = (bdec_sig0==1'b1) ? write_data_buffer[7:0] : buf0;
+	// wire [7:0] byte_r1 = (bdec_sig1==1'b1) ? write_data_buffer[7:0] : buf1;
+	// wire [7:0] byte_r2 = (bdec_sig2==1'b1) ? write_data_buffer[7:0] : buf2;
+	// wire [7:0] byte_r3 = (bdec_sig3==1'b1) ? write_data_buffer[7:0] : buf3;
 
-	// For write halfword
-	wire [15:0] halfword_r0 = (addr_buf_byte_offset[1]==1'b1) ? {buf1, buf0} : write_data_buffer[15:0];
-	wire [15:0] halfword_r1 = (addr_buf_byte_offset[1]==1'b1) ? write_data_buffer[15:0] : {buf3, buf2};
+	// // For write halfword
+	// wire [15:0] halfword_r0 = (addr_buf_byte_offset[1]==1'b1) ? {buf1, buf0} : write_data_buffer[15:0];
+	// wire [15:0] halfword_r1 = (addr_buf_byte_offset[1]==1'b1) ? write_data_buffer[15:0] : {buf3, buf2};
 
-	wire is_size_halfword = ~type_mask_buf[2] & type_mask_buf[1];
-	wire is_size_word = type_mask_buf[2];
+	// wire is_size_halfword = ~type_mask_buf[2] & type_mask_buf[1];
+	// wire is_size_word = type_mask_buf[2];
 
-	wire [31:0] write_out_as_byte_or_halfword = (is_size_halfword) ? {halfword_r1, halfword_r0} : {byte_r3, byte_r2, byte_r1, byte_r0};
-	wire [31:0] write_out_as_word = (is_size_halfword) ? 32'b0 /*Should never happen?*/ : write_data_buffer;
+	// wire [31:0] write_out_as_byte_or_halfword = (is_size_halfword) ? {halfword_r1, halfword_r0} : {byte_r3, byte_r2, byte_r1, byte_r0};
+	// wire [31:0] write_out_as_word = (is_size_halfword) ? 32'b0 /*Should never happen?*/ : write_data_buffer;
 
-	wire [31:0] replacement_word = (is_size_word) ? write_out_as_word : write_out_as_byte_or_halfword;
+	// wire [31:0] replacement_word = (is_size_word) ? write_out_as_word : write_out_as_byte_or_halfword;
 	
 	// a is type_mask_buf[2], b is type_mask_buf[1], c is type_mask_buf[0]
 	// d is addr_buf_byte_offset[1], e is addr_buf_byte_offset[0]
@@ -103,77 +100,76 @@ module Data_Memory (
 		end
 	end
 
-	// wire [9:0] aligned_word_index = addr[11:2] - `MEMORY_MAX_INSNS;
+	wire [9:0] aligned_word_index = addr[11:2] - `MEMORY_MAX_INSNS;
+
+	reg proc_stalled_lag = 0;
+	always @(negedge clk) begin
+		proc_stalled_lag <= proc_stalled;
+	end
 
 	// State machine
 	always @(posedge clk) begin
 		case (state)
 			IDLE: begin
-				// If the address is aligned to a word boundary, we take the fast path.
-				// if (memwrite) begin
-				// 	// if (memread) begin
-				// 	// 	read_data <= data_block[aligned_word_index];
-				// 	// 	// read_data <= 0;
-				// 	// 	// read_data <= data_block[addr[11:2] - `MEMORY_MAX_INSNS];
-				// 	// end
-				// 	// else
-				// 	// if (memwrite) begin
-				// 		// if (type_mask[2]) begin // Assume all Word writes are 4-byte aligned.
-				// 		// 	data_block[aligned_word_index][31:16] <= write_data[31:16];
-				// 		// end else if (addr[1]) begin
-				// 		// 	if (type_mask[1]) begin // Assume all Halfword writes are 2-byte aligned.
-				// 		// 		data_block[aligned_word_index][31:16] <= write_data[15:0];
-				// 		// 	end else if (addr[0]) begin
-				// 		// 		data_block[aligned_word_index][31:24] <= write_data[7:0];
-				// 		// 	end else begin
-				// 		// 		data_block[aligned_word_index][23:16] <= write_data[7:0];
-				// 		// 	end
-				// 		// end
-				// 		// if (!addr[1]) begin // Address is on the lower halfword.
-				// 		// 	if (type_mask[1]) begin // Word or Halfword.
-				// 		// 		data_block[aligned_word_index][15:0] <= write_data[15:0];
-				// 		// 	end else if (addr[0]) begin
-				// 		// 		data_block[aligned_word_index][15:8] <= write_data[7:0];
-				// 		// 	end else begin
-				// 		// 		data_block[aligned_word_index][7:0] <= write_data[7:0];
-				// 		// 	end
-				// 		// end
-				// 		casez ({type_mask[2:1], addr[1:0]})
-				// 			4'b1???: data_block[aligned_word_index] <= write_data;
-				// 			4'b011?: data_block[aligned_word_index][31:16] <= write_data[15:0];
-				// 			4'b010?: data_block[aligned_word_index][15:0] <= write_data[15:0];
-				// 			4'b0011: data_block[aligned_word_index][31:24] <= write_data[7:0];
-				// 			4'b0010: data_block[aligned_word_index][23:16] <= write_data[7:0];
-				// 			4'b0001: data_block[aligned_word_index][15:8] <= write_data[7:0];
-				// 			4'b0000: data_block[aligned_word_index][7:0] <= write_data[7:0];
-				// 		endcase
-				// 	// end
-				// end else
-				if(memread | memwrite) begin
-						state <= READ_BUFFER;
-						clk_stall <= 1;
-						addr_buf <= addr;
-						type_mask_buf <= type_mask;
-						memread_buf <= memread;
-						write_data_buffer <= write_data;
+				if (!proc_stalled_lag) begin
+					// If the address is aligned to a word boundary, we take the fast path.
+					if (memwrite) begin
+						// if (memread) begin
+						// 	read_data <= data_block[aligned_word_index];
+						// 	// read_data <= 0;
+						// 	// read_data <= data_block[addr[11:2] - `MEMORY_MAX_INSNS];
+						// end
+						// else
+						// if (memwrite) begin
+							// if (type_mask[2]) begin // Assume all Word writes are 4-byte aligned.
+							// 	data_block[aligned_word_index][31:16] <= write_data[31:16];
+							// end else if (addr[1]) begin
+							// 	if (type_mask[1]) begin // Assume all Halfword writes are 2-byte aligned.
+							// 		data_block[aligned_word_index][31:16] <= write_data[15:0];
+							// 	end else if (addr[0]) begin
+							// 		data_block[aligned_word_index][31:24] <= write_data[7:0];
+							// 	end else begin
+							// 		data_block[aligned_word_index][23:16] <= write_data[7:0];
+							// 	end
+							// end
+							// if (!addr[1]) begin // Address is on the lower halfword.
+							// 	if (type_mask[1]) begin // Word or Halfword.
+							// 		data_block[aligned_word_index][15:0] <= write_data[15:0];
+							// 	end else if (addr[0]) begin
+							// 		data_block[aligned_word_index][15:8] <= write_data[7:0];
+							// 	end else begin
+							// 		data_block[aligned_word_index][7:0] <= write_data[7:0];
+							// 	end
+							// end
+							casez ({type_mask[2:1], addr[1:0]})
+								4'b1???: data_block[aligned_word_index] <= write_data;
+								4'b011?: data_block[aligned_word_index][31:16] <= write_data[15:0];
+								4'b010?: data_block[aligned_word_index][15:0] <= write_data[15:0];
+								4'b0011: data_block[aligned_word_index][31:24] <= write_data[7:0];
+								4'b0010: data_block[aligned_word_index][23:16] <= write_data[7:0];
+								4'b0001: data_block[aligned_word_index][15:8] <= write_data[7:0];
+								4'b0000: data_block[aligned_word_index][7:0] <= write_data[7:0];
+							endcase
+						// end
+					end
+					else if(memread) begin
+							state <= READ_BUFFER;
+							clk_stall <= 1;
+							addr_buf <= addr;
+							type_mask_buf <= type_mask;
+					end
 				end
 			end
 
 			READ_BUFFER: begin
 				// Subtract out the size of the instruction memory.
 				word_buf <= data_block[addr_buf_word_index - `MEMORY_MAX_INSNS];
-				state <= memread_buf ? READ : WRITE;
+				state <= READ;
 			end
 
 			READ: begin
 				clk_stall <= 0;
 				read_data <= read_buf;
-				state <= IDLE;
-			end
-
-			WRITE: begin
-				data_block[addr_buf_word_index - `MEMORY_MAX_INSNS] <= replacement_word;
-				clk_stall <= 0;
 				state <= IDLE;
 			end
 		endcase

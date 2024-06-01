@@ -72,10 +72,13 @@ module top (output [7:0] led);
 	// );
 	// wire clk_main; // ~13 MHz
 
-	wire clk_proc = (dataMem_clk_stall) ? 1'b1 : clk_main;
+	wire proc_stalled = dataMem_clk_stall | alu_stall;
+	wire clk_proc = proc_stalled ? 1'b1 : clk_main;
 
 	Cpu processor(
 		.clk(clk_proc),
+		.clk_main(clk_main),
+		.proc_stalled(proc_stalled),
 		.insnMem_out(insnMem_out),
 		.dataMem_out(dataMem_out),
 
@@ -84,7 +87,8 @@ module top (output [7:0] led);
 		.dataMem_write_data(dataMem_write_data),
 		.dataMem_memwrite(dataMem_memwrite),
 		.dataMem_memread(dataMem_memread),
-		.dataMem_type_mask(dataMem_type_mask)
+		.dataMem_type_mask(dataMem_type_mask),
+		.alu_stall(alu_stall)
 	);
 	wire [`INSN_INDEX_WIDTH-1:0]	insnMem_index;
 	wire [31:0]	dataMem_addr;
@@ -92,6 +96,7 @@ module top (output [7:0] led);
 	wire				dataMem_memwrite;
 	wire				dataMem_memread;
 	wire [3:0]	dataMem_type_mask;
+	wire alu_stall;
 
 	Instruction_Memory insnMem( 
 		// .clk(clk_proc),
@@ -102,6 +107,7 @@ module top (output [7:0] led);
 
 	Data_Memory dataMem(
 		.clk(clk_main),
+		.proc_stalled(proc_stalled),
 		.addr(dataMem_addr),
 		.write_data(dataMem_write_data),
 		.memwrite(dataMem_memwrite), 
@@ -115,5 +121,15 @@ module top (output [7:0] led);
 	);
 	wire [31:0]	dataMem_out;
 	wire dataMem_clk_stall;
+
+	// wire [7:0] dummy;
+	// assign led[0] = !proc_stalled;
+	// assign led[1] = dummy[1];
+	// assign led[2] = dummy[2];
+	// assign led[3] = dummy[3];
+	// assign led[4] = dummy[4];
+	// assign led[5] = dummy[5];
+	// assign led[6] = dummy[6];
+	// assign led[7] = dummy[7];
 
 endmodule
