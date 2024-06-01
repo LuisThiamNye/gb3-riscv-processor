@@ -185,9 +185,10 @@ module Cpu #(
 		`X(3, MemStore) \
 		`X(4, RegWrite) \
 		`X(5, Jump) \
+		`X(6, Lui) \
 
-	wire [5:0] ex__cuflags;
-	wire [5:0] ex__cuflags_out;
+	wire [6:0] ex__cuflags;
+	wire [6:0] ex__cuflags_out;
 
 	`define X(i, x) `CU_FLAGS_ASSIGN(i, x, ex)
 	`EX_MEM__CU_MUX_X
@@ -198,7 +199,7 @@ module Cpu #(
 
 	Mux2to1 #(.WIDTH($bits(ex__cuflags)+1)) ex_cont_mux(
 		.input0 ({ex__cuflags, ex__predict}),
-		.input1 (7'b0),
+		.input1 (8'b0),
 		.select (branch_jump_trigger),
 		.out ({ex__cuflags_out, ex__predict_out})
 	);
@@ -231,26 +232,8 @@ module Cpu #(
 	);
 	wire [31:0]	ex__alu_operand_2;
 
-	Alu alu_main(
-		.alu_ctl (ex__alu_ctl),
-		.A (wb_x__rs1_fwd_value),
-		.B (ex__alu_operand_2),
-		.result (ex__alu_result),
-		.branch_active (ex__alu_branch_active),
-		.clk (clk)
-	);
-	wire [31:0]	ex__alu_result;
-	wire ex__alu_branch_active;
-
-	Mux2to1 lui_mux(
-		.input0 (ex__alu_result),
-		.input1 (ex__imm_value),
-		.select (ex__cu_Lui),
-		.out (ex__alu_or_lui_result)
-	);
-	wire [31:0] ex__alu_or_lui_result;
-
-	assign dataMem_addr = ex__alu_or_lui_result;
+	// Applies to loads and stores:
+	assign dataMem_addr = wb_x__rs1_fwd_value + ex__alu_operand_2; // @NonDSPAdd
 	assign dataMem_write_data = wb_x__rs2_fwd_value;
 	assign dataMem_memwrite = ex__cu_out_MemStore;
 	assign dataMem_memread = ex__cu_out_MemLoad;
@@ -259,9 +242,11 @@ module Cpu #(
 	always @(posedge clk) begin
 		mm_x__insn_immI <= ex_wb__insn_immI;
 		mm_x__insn_rd <= ex__insn_rd;
-		mm__alu_or_lui_result <= ex__alu_or_lui_result;
-		mm__alu_branch_active <= ex__alu_branch_active;
 		mm_x__jump_target_index <= ex__jump_target_index;
+		mm__imm_value <= ex__imm_value;
+		mm__alu_ctl <= ex__alu_ctl;
+		mm__alu_operand_1 <= wb_x__rs1_fwd_value;
+		mm__alu_operand_2 <= ex__alu_operand_2;
 		// mm__insn_index <= ex_x__insn_index;
 		mm__predict <= ex__predict_out;
 
@@ -275,8 +260,10 @@ module Cpu #(
 	// ································································
 
 	// reg [INSN_INDEX_WIDTH-1:0] 	mm__insn_index = 0;
-	reg [31:0] 	mm__alu_or_lui_result = 0;
-	reg mm__alu_branch_active = 0;
+	reg [31:0] 	mm__imm_value = 0;
+	reg [6:0] 	mm__alu_ctl = 0;
+	reg [31:0] 	mm__alu_operand_1 = 0;
+	reg [31:0] 	mm__alu_operand_2 = 0;
 	reg mm__predict = 0;
 
 	reg [11:0] 	mm_x__insn_immI = 0;
@@ -286,6 +273,25 @@ module Cpu #(
 	`define X(_, x) reg mm__cu_``x = 0;
 	`EX_MEM__CU_MUX_X
 	`undef X
+
+	Alu alu_main(
+		.clk (clk),
+		.alu_ctl (mm__alu_ctl),
+		.A (mm__alu_operand_1),
+		.B (mm__alu_operand_2),
+		.result (mm__alu_result),
+		.branch_active (mm__alu_branch_active),
+	);
+	wire [31:0] 	mm__alu_result;
+	wire mm__alu_branch_active;
+
+	Mux2to1 lui_mux(
+		.input0 (mm__alu_result),
+		.input1 (mm__imm_value),
+		.select (mm__cu_Lui),
+		.out (mm__alu_or_lui_result)
+	);
+	wire [31:0] mm__alu_or_lui_result;
 
 	Branch_Decider branch_decide(
 		.is_branch (mm__cu_Branch),
