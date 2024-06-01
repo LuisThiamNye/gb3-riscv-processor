@@ -7,7 +7,6 @@
 `define DATA_BLOCK_N_WORDS  1024
 
 `define CONTROL_UNIT_FLAGS_X \
-	`X(MemtoReg) \
 	`X(RegWrite) \
 	`X(MemStore) \
 	`X(MemLoad) \

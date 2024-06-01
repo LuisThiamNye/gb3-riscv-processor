@@ -13,11 +13,10 @@ module Control_Unit(
 
 	// Note: All the 32-bit instructions in the base ISA have their lowest two bits set to 2'b11.
 
-	assign MemtoReg = (~opcode[5]) & (~opcode[4]) & (~opcode[3]);
+	// @TODO @Resources: check the efficiency of this:
 	assign RegWrite = (~(opcode[4] | opcode[5])) | opcode[2] | opcode[4];
 	assign MemStore = (~opcode[6]) & (opcode[5]) & (~opcode[4]); // SB, SH, SW
 	assign MemLoad = (~opcode[5]) & (~opcode[4]) & (~opcode[3]); // LB, LH, LW, LBU, LHU
-
 	assign Branch = (opcode[6]) & (~opcode[4]) & (~opcode[2]);
 	assign Jump = (opcode[6]) & (opcode[5]) & (~opcode[4]) & (opcode[2]); // JAL or JALR.
 	assign Jalr = Jump & (~opcode[3]);

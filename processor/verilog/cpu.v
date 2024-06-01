@@ -87,11 +87,10 @@ module Cpu #(
 		`X(5, MemLoad) \
 		`X(6, MemStore) \
 		`X(7, RegWrite) \
-		`X(8, MemtoReg) \
-		`X(9, Jump) \
+		`X(8, Jump) \
 
-	wire [9:0] dc__cuflags;
-	wire [9:0] dc__cuflags_out;
+	wire [8:0] dc__cuflags;
+	wire [8:0] dc__cuflags_out;
 
 	`define X(i, x) `CU_FLAGS_ASSIGN(i, x, dc)
 	`DC_EX__CU_MUX_X
@@ -102,7 +101,7 @@ module Cpu #(
 
 	Mux2to1 #(.WIDTH($bits(dc__cuflags))) cont_mux(
 		.input0(dc__cuflags),
-		.input1(10'b0),
+		.input1(9'b0),
 		.select(branch_jump_trigger | mistake_trigger), // Used for flushing.
 		.out(dc__cuflags_out),
 	);
@@ -185,11 +184,10 @@ module Cpu #(
 		`X(2, MemLoad) \
 		`X(3, MemStore) \
 		`X(4, RegWrite) \
-		`X(5, MemtoReg) \
-		`X(6, Jump) \
+		`X(5, Jump) \
 
-	wire [6:0] ex__cuflags;
-	wire [6:0] ex__cuflags_out;
+	wire [5:0] ex__cuflags;
+	wire [5:0] ex__cuflags_out;
 
 	`define X(i, x) `CU_FLAGS_ASSIGN(i, x, ex)
 	`EX_MEM__CU_MUX_X
@@ -200,7 +198,7 @@ module Cpu #(
 
 	Mux2to1 #(.WIDTH($bits(ex__cuflags)+1)) ex_cont_mux(
 		.input0 ({ex__cuflags, ex__predict}),
-		.input1 (8'b0),
+		.input1 (7'b0),
 		.select (branch_jump_trigger),
 		.out ({ex__cuflags_out, ex__predict_out})
 	);
@@ -315,7 +313,7 @@ module Cpu #(
 	Mux2to1 mem_regwb_mux(
 		.input0 (mm__alu_or_lui_or_auipc_result),
 		.input1 (dataMem_out),
-		.select (mm__cu_MemtoReg),
+		.select (mm__cu_MemLoad),
 		.out (mm__lui_or_auipc_or_memload_result)
 	);
 	wire[31:0] mm__lui_or_auipc_or_memload_result;
@@ -331,7 +329,7 @@ module Cpu #(
 	Mux2to1 dataMemOut_fwd_mux(
 		.input0 (mm__alu_or_lui_result),
 		.input1 (dataMem_out),
-		.select (mm__cu_MemtoReg),
+		.select (mm__cu_MemLoad),
 		.out (mm__alu_or_lui_or_memload_result)
 	);
 	wire [31:0]	mm__alu_or_lui_or_memload_result;
@@ -343,7 +341,7 @@ module Cpu #(
 		wb__alu_or_lui_or_auipc_result <= mm__alu_or_lui_or_auipc_result;
 
 		wb__cu_RegWrite <= mm__cu_RegWrite;
-		wb__cu_MemtoReg <= mm__cu_MemtoReg;
+		wb__cu_MemLoad <= mm__cu_MemLoad;
 		wb__cu_Jump <= mm__cu_Jump;
 	end
 
@@ -356,13 +354,13 @@ module Cpu #(
 	reg [31:0] 	wb__dataMem_out = 0;
 	reg [31:0] 	wb__alu_or_lui_or_auipc_result = 0;
 	reg wb__cu_RegWrite = 0;
-	reg wb__cu_MemtoReg = 0;
+	reg wb__cu_MemLoad = 0;
 	reg wb__cu_Jump = 0;
 
 	Mux2to1 wb_mux(
 		.input0 (wb__alu_or_lui_or_auipc_result),
 		.input1 (wb__dataMem_out),
-		.select (wb__cu_MemtoReg),
+		.select (wb__cu_MemLoad),
 		.out (wb__alu_or_lui_or_auipc_or_memload_result)
 	);
 	wire [31:0] wb__alu_or_lui_or_auipc_or_memload_result;
