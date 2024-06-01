@@ -96,8 +96,8 @@ module Alu(
 
 	always @* begin
 		case (alu_ctl[6:4])
-			`ALUCTL_6to4_BEQ:	branch_active = (result == 0);
-			`ALUCTL_6to4_BNE:	branch_active = !(result == 0);
+			`ALUCTL_6to4_BEQ:	branch_active = A == B; // @TODO @Resources: Reuse the subtraction result for the equality checks.
+			`ALUCTL_6to4_BNE:	branch_active = A != B;
 			`ALUCTL_6to4_BLT:	branch_active = ($signed(A) < $signed(B));
 			`ALUCTL_6to4_BGE:	branch_active = ($signed(A) >= $signed(B));
 			`ALUCTL_6to4_BLTU:	branch_active = ($unsigned(A) < $unsigned(B));
