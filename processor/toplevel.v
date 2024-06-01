@@ -71,10 +71,8 @@ module top (output [7:0] led);
 	// );
 	// wire clk_main; // ~13 MHz
 
-	wire clk_proc = (dataMem_clk_stall) ? 1'b1 : clk_main;
-
 	Cpu processor(
-		.clk(clk_proc),
+		.clk(clk_main),
 		.insnMem_out(insnMem_out),
 		.dataMem_out(dataMem_out),
 
@@ -110,9 +108,7 @@ module top (output [7:0] led);
 		// Outputs:
 		.read_data(dataMem_out),
 		.led(led),
-		.clk_stall(dataMem_clk_stall),
 	);
 	wire [31:0]	dataMem_out;
-	wire dataMem_clk_stall;
 
 endmodule
