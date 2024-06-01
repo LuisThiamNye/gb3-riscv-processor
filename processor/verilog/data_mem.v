@@ -21,8 +21,7 @@ module Data_Memory (
 
 	// Possible states
 	parameter IDLE = 0;
-	parameter READ_BUFFER = 1;
-	parameter READ = 2;
+	parameter READ = 1;
 
 	// Line buffer. Memory is read into this address.
 	reg [31:0] word_buf;
@@ -37,7 +36,6 @@ module Data_Memory (
 	reg [31:0] data_block[0:`DATA_BLOCK_N_WORDS-1];
 
 	// Wire assignments
-	wire [9:0] addr_buf_word_index = addr_buf[11:2];
 	wire [1:0] addr_buf_byte_offset = addr_buf[1:0];
 
 	// Regs for multiplexer output
@@ -146,17 +144,12 @@ module Data_Memory (
 					// end
 				end
 				else if(memread) begin
-						state <= READ_BUFFER;
+						state <= READ;
 						clk_stall <= 1;
 						addr_buf <= addr;
 						type_mask_buf <= type_mask;
+						word_buf <= data_block[aligned_word_index];
 				end
-			end
-
-			READ_BUFFER: begin
-				// Subtract out the size of the instruction memory.
-				word_buf <= data_block[addr_buf_word_index - `MEMORY_MAX_INSNS];
-				state <= READ;
 			end
 
 			READ: begin
