@@ -9,8 +9,8 @@
 `define CONTROL_UNIT_FLAGS_X \
 	`X(MemtoReg) \
 	`X(RegWrite) \
-	`X(MemWrite) \
-	`X(MemRead) \
+	`X(MemStore) \
+	`X(MemLoad) \
 	`X(Branch) \
 	`X(AluImmediateOperand) \
 	`X(Jump) \

@@ -30,13 +30,13 @@ module Cpu #(
 	// );
 	wire [INSN_INDEX_WIDTH-1:0] fe__pc_incremented = fe__pc_current + 1; // @NonDSPAdd
 
-	Mux2to1 insn_mux(
-		.input0 (insnMem_out),
-		.input1 (32'b0),
+	Mux2to1 #(.WIDTH(30)) insn_mux(
+		.input0 (insnMem_out[31:2]),
+		.input1 (30'b0),
 		.select (branch_jump_trigger | predict | mistake_trigger | dc_x__fence_signal), // Used for flushing.
 		.out (fe_x__insn)
 	);
-	wire [31:0] fe_x__insn;
+	wire [31:2] fe_x__insn;
 
 	Mux2to1 #(.WIDTH(INSN_INDEX_WIDTH)) fence_mux(
 		.input0 (fe__pc_incremented),
@@ -57,7 +57,7 @@ module Cpu #(
 	// Decode Stage
 	// ································································
 
-	reg [31:0] dc__insn = 0;
+	reg [31:2] dc__insn = 0;
 	reg [INSN_INDEX_WIDTH-1:0] dc__insn_index = 0;
 
 	`define X(x) wire dc__cu_``x;
@@ -65,7 +65,7 @@ module Cpu #(
 	`undef X
 
 	Control_Unit control_unit(
-		.opcode ({dc__insn[6:0]}),
+		.opcode ({dc__insn[6:2]}),
 
 		`define X(x) .x (dc__cu_``x),
 		`CONTROL_UNIT_FLAGS_X
@@ -84,8 +84,8 @@ module Cpu #(
 		`X(2, Lui) \
 		`X(3, Auipc) \
 		`X(4, Branch) \
-		`X(5, MemRead) \
-		`X(6, MemWrite) \
+		`X(5, MemLoad) \
+		`X(6, MemStore) \
 		`X(7, RegWrite) \
 		`X(8, MemtoReg) \
 		`X(9, Jump) \
@@ -121,7 +121,7 @@ module Cpu #(
 	wire [31:0]	dc__rs2_out;
 
 	Alu_Control_Unit alu_control(
-		.opcode (dc__insn[6:0]),
+		.opcode (dc__insn[6:2]),
 		.func_code ({dc__insn[30], dc__insn[14:12]}),
 		.alu_ctl (dc__alu_ctl)
 	);
@@ -182,8 +182,8 @@ module Cpu #(
 	`define EX_MEM__CU_MUX_X \
 		`X(0, Auipc) \
 		`X(1, Branch) \
-		`X(2, MemRead) \
-		`X(3, MemWrite) \
+		`X(2, MemLoad) \
+		`X(3, MemStore) \
 		`X(4, RegWrite) \
 		`X(5, MemtoReg) \
 		`X(6, Jump) \
@@ -254,8 +254,8 @@ module Cpu #(
 
 	assign dataMem_addr = ex__alu_or_lui_result;
 	assign dataMem_write_data = wb_x__rs2_fwd_value;
-	assign dataMem_memwrite = ex__cu_out_MemWrite;
-	assign dataMem_memread = ex__cu_out_MemRead;
+	assign dataMem_memwrite = ex__cu_out_MemStore;
+	assign dataMem_memread = ex__cu_out_MemLoad;
 	assign dataMem_type_mask = ex__dataMem_type_mask;
 
 	always @(posedge clk) begin

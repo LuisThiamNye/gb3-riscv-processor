@@ -3,7 +3,7 @@
 `include "../include/defines.v"
 
 module Control_Unit(
-		input	[6:0] opcode,
+		input	[6:2] opcode,
 
 		`define X(x) output x,
 		`CONTROL_UNIT_FLAGS_X
@@ -11,17 +11,19 @@ module Control_Unit(
 		output fence,
 	);
 
-	// @TODO Can we minimise this now that CSR is gone?
-	assign MemtoReg = (~opcode[5]) & (~opcode[4]) & (~opcode[3]) & (opcode[0]);
-	assign RegWrite = ((~(opcode[4] | opcode[5])) | opcode[2] | opcode[4]) & opcode[0];
-	assign MemWrite = (~opcode[6]) & (opcode[5]) & (~opcode[4]);
-	assign MemRead = (~opcode[5]) & (~opcode[4]) & (~opcode[3]) & (opcode[1]);
+	// Note: All the 32-bit instructions in the base ISA have their lowest two bits set to 2'b11.
+
+	assign MemtoReg = (~opcode[5]) & (~opcode[4]) & (~opcode[3]);
+	assign RegWrite = (~(opcode[4] | opcode[5])) | opcode[2] | opcode[4];
+	assign MemStore = (~opcode[6]) & (opcode[5]) & (~opcode[4]); // SB, SH, SW
+	assign MemLoad = (~opcode[5]) & (~opcode[4]) & (~opcode[3]); // LB, LH, LW, LBU, LHU
 
 	assign Branch = (opcode[6]) & (~opcode[4]) & (~opcode[2]);
 	assign Jump = (opcode[6]) & (opcode[5]) & (~opcode[4]) & (opcode[2]); // JAL or JALR.
-	assign Jalr = (opcode[6]) & (opcode[5]) & (~opcode[4]) & (~opcode[3]) & (opcode[2]);
-	assign Lui = (~opcode[6]) & (opcode[5]) & (opcode[4]) & (~opcode[3]) & (opcode[2]);
-	assign Auipc = (~opcode[6]) & (~opcode[5]) & (opcode[4]) & (~opcode[3]) & (opcode[2]);
+	assign Jalr = Jump & (~opcode[3]);
+	wire Lui_or_Auipc = (~opcode[6]) & (opcode[4]) & (~opcode[3]) & (opcode[2]);
+	assign Lui = Lui_or_Auipc & (opcode[5]);
+	assign Auipc = Lui_or_Auipc & (~opcode[5]);
 	assign fence = (~opcode[5]) & opcode[3] & (opcode[2]); // FENCE or FENCE.I
 
 	// Determines whether the source of the second ALU operand is a register or an immediate.
@@ -30,7 +32,7 @@ endmodule
 
 module Alu_Control_Unit(
 		input [3:0]	func_code,
-		input [6:0]	opcode,
+		input [6:2]	opcode,
 		output reg [6:0] alu_ctl,
 	);
 
@@ -137,7 +139,7 @@ module Alu_Control_Unit(
 endmodule
 
 module Immediate_Generator(
-		input [31:0]			insn,
+		input [31:2]			insn,
 		output reg [31:0]	imm,
 	);
 
