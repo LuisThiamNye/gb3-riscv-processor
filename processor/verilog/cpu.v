@@ -232,8 +232,16 @@ module Cpu #(
 	);
 	wire [31:0]	ex__alu_operand_2;
 
+	Adder effective_address_adder(
+		.clk (clk),
+		.input1 (wb_x__rs1_fwd_value),
+		.input2 (ex__alu_operand_2),
+		.out (ex__effective_address),
+	);
+	wire [31:0] ex__effective_address;
+
 	// Applies to loads and stores:
-	assign dataMem_addr = wb_x__rs1_fwd_value + ex__alu_operand_2; // @NonDSPAdd
+	assign dataMem_addr = ex__effective_address;
 	assign dataMem_write_data = wb_x__rs2_fwd_value;
 	assign dataMem_memwrite = ex__cu_out_MemStore;
 	assign dataMem_memread = ex__cu_out_MemLoad;
