@@ -12,8 +12,10 @@ module Forwarding_Unit(
 		output		wb_fwd2,
 	);
 
+	// mem_fwdX and wb_fwdX cannot both be 1 at the same time.
+
 	// If data hazard detected, assign RegWrite to decide if result MEM or WB stage should be rerouted to ALU input.
-	assign mem_fwd1 = mem_rd_index ==  rs1 && mem_cu_RegWrite;
+	assign mem_fwd1 = mem_rd_index == rs1 && mem_cu_RegWrite;
 	assign mem_fwd2 = mem_rd_index == rs2 && mem_cu_RegWrite;
 
 	// From wb stage.

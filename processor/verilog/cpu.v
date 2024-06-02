@@ -373,6 +373,7 @@ module Cpu #(
 		.mem_cu_RegWrite (mm__cu_RegWrite),
 		.wb_cu_RegWrite (wb__cu_RegWrite),
 
+		// mem_fwdX and wb_fwdX cannot both be 1 at the same time.
 		.mem_fwd1 (wb__memfwd1_enable),
 		.mem_fwd2 (wb__memfwd2_enable),
 		.wb_fwd1 (wb__wbfwd1_enable),

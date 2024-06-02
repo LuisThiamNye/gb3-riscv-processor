@@ -6,7 +6,6 @@ GB3_ROOT = /gb3-resources
 TARGET-ARCH	= riscv32-elf
 TARGET		= riscv
 
-INIT		= init
 INIT-SF		= init-sf
 
 INCLUDE_DIR = ../../../include

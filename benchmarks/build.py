@@ -41,9 +41,13 @@ elif prog_name == "p":
 	if p.returncode != 0:  exit(p.returncode)
 
 elif action == None:
+	init_name = "init"
+	if prog_name == "test":
+		init_name = "init_test"
+
 	mf = read_entire_file("Makefile.template")
 	write_entire_file(build_dir+"/Makefile", mf)
-	env = {"PROGRAM": prog_name, "PROGRAM-SF": prog_name+"-sf", "PATH": os.environ["PATH"]}
+	env = {"INIT": init_name, "PROGRAM": prog_name, "PROGRAM-SF": prog_name+"-sf", "PATH": os.environ["PATH"]}
 	p = subprocess.run("make", cwd=build_dir, env=env)
 	if p.returncode != 0:  exit(p.returncode)
 	p = subprocess.run(["make", "install"], cwd=build_dir, env=env)
