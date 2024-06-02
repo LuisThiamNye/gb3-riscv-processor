@@ -3,7 +3,8 @@
 `include "../include/defines.v"
 
 module Control_Unit(
-		input	[6:2] opcode,
+		input [6:2] opcode,
+		input [4:0] insn_rd,
 
 		`define X(x) output x,
 		`CONTROL_UNIT_FLAGS_X
@@ -14,7 +15,7 @@ module Control_Unit(
 	// Note: All the 32-bit instructions in the base ISA have their lowest two bits set to 2'b11.
 
 	// @TODO @Resources: check the efficiency of this:
-	assign RegWrite = (~(opcode[4] | opcode[5])) | opcode[2] | opcode[4];
+	assign RegWrite = ((~(opcode[4] | opcode[5])) | opcode[2] | opcode[4]) && insn_rd != 5'b0;
 	assign MemStore = (~opcode[6]) & (opcode[5]) & (~opcode[4]); // SB, SH, SW
 	assign MemLoad = (~opcode[5]) & (~opcode[4]) & (~opcode[3]); // LB, LH, LW, LBU, LHU
 	assign Branch = (opcode[6]) & (~opcode[4]) & (~opcode[2]);

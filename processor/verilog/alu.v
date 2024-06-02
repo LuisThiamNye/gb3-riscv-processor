@@ -12,6 +12,7 @@ module Alu(
 		input [6:0]		alu_ctl,
 		input [31:0]		A,
 		input [31:0]		B,
+		output [31:0]	out_add,
 
 		output reg [31:0]	result,
 		output reg			branch_active, // Whether the branch's required condition was satisfied.

@@ -21,7 +21,7 @@ module Data_Memory (
 	end
 
 	// LED register interfacing with I/O
-	reg [7:0] led_reg;
+	reg [7:0] led_reg = 0;
 	always @(posedge clk) begin
 		if(memwrite && addr == `LED_REG_MEMORY_ADDRESS) begin
 			led_reg <= write_data[7:0];

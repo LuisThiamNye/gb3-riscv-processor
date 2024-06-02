@@ -1,6 +1,6 @@
 module Register_File(
 		input		clk,
-		input		write,
+		input		write, // Should always be low when rd_index == 0
 		input [4:0]	rd_index,
 		input [31:0]	rd_value,
 		input [4:0]	rs1_index,
@@ -14,11 +14,11 @@ module Register_File(
 	// Buffer to store address at each positive clock edge.
 	reg [4:0]	rs1_index_buf;
 	reg [4:0]	rs2_index_buf;
+	reg [4:0]	rd_index_buf;
 
 	// Registers for forwarding.
 	reg [31:0]	rs1_regfile_value;
 	reg [31:0]	rs2_regfile_value;
-	reg [31:0]	rd_index_buf;
 	reg [31:0]	rd_value_buf;
 	reg				write_buf;
 
@@ -27,7 +27,7 @@ module Register_File(
 	end
 
 	always @(posedge clk) begin
-		if (write == 1'b1 && rd_index != 5'b0) begin
+		if (write) begin
 			regfile[rd_index] <= rd_value;
 		end
 		rd_index_buf	<= rd_index;
@@ -39,6 +39,6 @@ module Register_File(
 		rs2_regfile_value		<= regfile[rs2_index];
 	end
 
-	assign	rs1_out = ((rd_index_buf == rs1_index_buf) & write_buf & rd_index_buf != 32'b0) ? rd_value_buf : rs1_regfile_value;
-	assign	rs2_out = ((rd_index_buf == rs2_index_buf) & write_buf & rd_index_buf != 32'b0) ? rd_value_buf : rs2_regfile_value;
+	assign	rs1_out = ((rd_index_buf == rs1_index_buf) & write_buf) ? rd_value_buf : rs1_regfile_value;
+	assign	rs2_out = ((rd_index_buf == rs2_index_buf) & write_buf) ? rd_value_buf : rs2_regfile_value;
 endmodule

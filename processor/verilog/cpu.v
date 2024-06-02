@@ -64,6 +64,7 @@ module Cpu #(
 
 	Control_Unit control_unit(
 		.opcode ({dc__insn[6:2]}),
+		.insn_rd (dc__insn[11:7]),
 
 		`define X(x) .x (dc__cu_``x),
 		`CONTROL_UNIT_FLAGS_X
@@ -230,14 +231,6 @@ module Cpu #(
 	);
 	wire [31:0]	ex__alu_operand_2;
 
-	Adder effective_address_adder(
-		.clk (clk),
-		.input1 (wb_x__rs1_fwd_value),
-		.input2 (ex__alu_operand_2),
-		.out (ex__effective_address),
-	);
-	wire [31:0] ex__effective_address;
-
 	// Applies to loads and stores:
 	assign dataMem_addr = ex__effective_address[`DATA_ADDR_WIDTH-1:0];
 	assign dataMem_write_data = wb_x__rs2_fwd_value;
@@ -250,17 +243,18 @@ module Cpu #(
 		.alu_ctl (ex__alu_ctl),
 		.A (wb_x__rs1_fwd_value),
 		.B (ex__alu_operand_2),
+		.out_add (ex__effective_address),
 
 		.result (mm__alu_result),
 		.branch_active (mm__alu_branch_active),
 	);
+	wire [31:0] ex__effective_address;
 
 	always @(posedge clk) begin
 		mm_x__insn_immI <= ex_wb__insn_immI;
 		mm_x__insn_rd <= ex__insn_rd;
 		mm_x__jump_target_index <= ex__jump_target_index;
 		mm__imm_value <= ex__imm_value;
-		// mm__insn_index <= ex_x__insn_index;
 		mm__predict <= ex__predict_out;
 
 		`define X(i, x) mm__cu_``x <= ex__cuflags_out[i];
@@ -272,7 +266,6 @@ module Cpu #(
 	// Memory Access Stage
 	// ································································
 
-	// reg [INSN_INDEX_WIDTH-1:0] 	mm__insn_index = 0;
 	reg [31:0] 	mm__imm_value = 0;
 	reg mm__predict = 0;
 	wire [31:0] 	mm__alu_result;
