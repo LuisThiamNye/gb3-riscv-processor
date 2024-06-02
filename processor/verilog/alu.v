@@ -22,25 +22,25 @@ module Alu(
 		branch_active = 1'b0;
 	end
 
-	// wire [31:0] out_add;
-	// wire [31:0] out_sub;
+	wire [31:0] out_add;
+	wire [31:0] out_sub;
 	// wire [31:0] out_srl;
 	// wire [31:0] out_sra;
 	// wire [31:0] out_sll;
 
-	// Adder adder(
-	// 	.clk(clk),
-	// 	.input1(A),
-	// 	.input2(B),
-	// 	.out(out_add),
-	// );
+	Adder adder(
+		.clk(clk),
+		.input1(A),
+		.input2(B),
+		.out(out_add),
+	);
 
-	// Subtractor subtractor(
-	// 	.clk(clk),
-	// 	.input1(A),
-	// 	.input2(B),
-	// 	.out(out_sub),
-	// );
+	Subtractor subtractor(
+		.clk(clk),
+		.input1(A),
+		.input2(B),
+		.out(out_sub),
+	);
 
 	// Alu_op_srl op_srl(
 	// 	.A(A),
@@ -69,10 +69,10 @@ module Alu(
 			`ALUCTL_3to0_OR: result = A | B;
 
 			// ADD (the fields also match AUIPC, all loads, all stores, and ADDI)
-			`ALUCTL_3to0_ADD: result = A + B;
+			`ALUCTL_3to0_ADD: result = out_add;
 
 			// SUBTRACT (the fields also matches all branches)
-			`ALUCTL_3to0_SUB: result = A - B;
+			`ALUCTL_3to0_SUB: result = out_sub;
 
 			// SLT (the fields also matches all the other SLT variants)
 			`ALUCTL_3to0_SLT: result = $signed(A) < $signed(B) ? 32'b1 : 32'b0;
@@ -96,8 +96,8 @@ module Alu(
 
 	always @* begin
 		case (alu_ctl[6:4])
-			`ALUCTL_6to4_BEQ:	branch_active = A == B; // @TODO @Resources: Reuse the subtraction result for the equality checks.
-			`ALUCTL_6to4_BNE:	branch_active = A != B;
+			`ALUCTL_6to4_BEQ:	branch_active = out_sub == 0; // @TODO @Resources: Reuse the subtraction result for the equality checks.
+			`ALUCTL_6to4_BNE:	branch_active = out_sub != 0;
 			`ALUCTL_6to4_BLT:	branch_active = ($signed(A) < $signed(B));
 			`ALUCTL_6to4_BGE:	branch_active = ($signed(A) >= $signed(B));
 			`ALUCTL_6to4_BLTU:	branch_active = ($unsigned(A) < $unsigned(B));

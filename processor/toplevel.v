@@ -89,11 +89,11 @@ module top (output [7:0] led);
 	wire [3:0]	dataMem_type_mask;
 
 	Instruction_Memory insnMem( 
-		// .clk(clk_proc),
+		.clk(clk_main),
 		.insn_index(insnMem_index), 
 		.out(insnMem_out),
 	);
-	wire[31:0]	insnMem_out;
+	wire[31:2]	insnMem_out;
 
 	Data_Memory dataMem(
 		.clk(clk_main),

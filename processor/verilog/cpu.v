@@ -5,7 +5,7 @@ module Cpu #(
 	)(
 		input clk,
 
-		input [31:0] 	insnMem_out,
+		input [31:2] 	insnMem_out,
 		output [INSN_INDEX_WIDTH-1:0] 	insnMem_index,
 
 		input [31:0]		dataMem_out,
@@ -45,8 +45,6 @@ module Cpu #(
 		.out (fe_x__pc_next_successive)
 	);
 	wire [INSN_INDEX_WIDTH-1:0] fe_x__pc_next_successive;
-
-	assign insnMem_index = fe__pc_current;
 
 	always @(posedge clk) begin
 		dc__insn <= fe_x__insn;
@@ -474,6 +472,8 @@ module Cpu #(
 		.out (bp__pc_next2)
 	);
 	wire [INSN_INDEX_WIDTH-1:0] bp__pc_next2;
+
+	assign insnMem_index = bp__pc_next2;
 
 	always @(posedge clk) begin
 		fe__pc_current <= bp__pc_next2;

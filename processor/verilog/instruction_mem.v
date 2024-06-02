@@ -1,9 +1,9 @@
 `include "include/defines.v"
 
 module Instruction_Memory(
-		// input clk,
+		input clk,
 		input [`INSN_INDEX_WIDTH-1:0]	insn_index,
-		output /*reg*/ [31:0]	out,
+		output reg [31:2]	out,
 	);
 
 	reg [31:0] instruction_memory[0:`MEMORY_MAX_INSNS-1];
@@ -18,8 +18,7 @@ module Instruction_Memory(
 		$readmemh("programs/program.hex", instruction_memory);
 	end
 
-	// always @(posedge clk) begin
-	// 	out <= instruction_memory[insn_index];
-	// end
-	assign out = instruction_memory[insn_index];
+	always @(posedge clk) begin
+		out <= instruction_memory[insn_index][31:2];
+	end
 endmodule
