@@ -60,50 +60,47 @@ module Alu(
 	// 	.out(out_sll)
 	// );
 
-	always @* begin
+	always @(posedge clk) begin
 		case (alu_ctl[3:0])
 			// AND (the fields also match ANDI and LUI)
-			`ALUCTL_3to0_AND: result = A & B;
+			`ALUCTL_3to0_AND: result <= A & B;
 
 			// OR (the fields also match ORI)
-			`ALUCTL_3to0_OR: result = A | B;
+			`ALUCTL_3to0_OR: result <= A | B;
 
 			// ADD (the fields also match AUIPC, all loads, all stores, and ADDI)
-			`ALUCTL_3to0_ADD: result = out_add;
+			`ALUCTL_3to0_ADD: result <= out_add;
 
 			// SUBTRACT (the fields also matches all branches)
-			`ALUCTL_3to0_SUB: result = out_sub;
+			`ALUCTL_3to0_SUB: result <= out_sub;
 
 			// SLT (the fields also matches all the other SLT variants)
-			`ALUCTL_3to0_SLT: result = $signed(A) < $signed(B) ? 32'b1 : 32'b0;
+			`ALUCTL_3to0_SLT: result <= $signed(A) < $signed(B) ? 32'b1 : 32'b0;
 
 			// SRL (the fields also matches the other SRL variants)
-			`ALUCTL_3to0_SRL: result = A >> B[4:0];
+			`ALUCTL_3to0_SRL: result <= A >> B[4:0];
 
 			// SRA (the fields also matches the other SRA variants)
-			`ALUCTL_3to0_SRA: result = $signed(A) >>> B[4:0];
+			`ALUCTL_3to0_SRA: result <= $signed(A) >>> B[4:0];
 
 			// SLL (the fields also match the other SLL variants)
-			`ALUCTL_3to0_SLL: result = A << B[4:0];
+			`ALUCTL_3to0_SLL: result <= A << B[4:0];
 
 			// XOR (the fields also match other XOR variants)
-			`ALUCTL_3to0_XOR: result = A ^ B;
-
-			// Should never happen.
-			default: result = 0;
+			`ALUCTL_3to0_XOR: result <= A ^ B;
 		endcase
 	end
 
-	always @* begin
+	always @(posedge clk) begin
 		case (alu_ctl[6:4])
-			`ALUCTL_6to4_BEQ:	branch_active = out_sub == 0; // @TODO @Resources: Reuse the subtraction result for the equality checks.
-			`ALUCTL_6to4_BNE:	branch_active = out_sub != 0;
-			`ALUCTL_6to4_BLT:	branch_active = ($signed(A) < $signed(B));
-			`ALUCTL_6to4_BGE:	branch_active = ($signed(A) >= $signed(B));
-			`ALUCTL_6to4_BLTU:	branch_active = ($unsigned(A) < $unsigned(B));
-			`ALUCTL_6to4_BGEU:	branch_active = ($unsigned(A) >= $unsigned(B));
+			`ALUCTL_6to4_BEQ:	branch_active <= out_sub == 0; // @TODO @Resources: Reuse the subtraction result for the equality checks.
+			`ALUCTL_6to4_BNE:	branch_active <= out_sub != 0;
+			`ALUCTL_6to4_BLT:	branch_active <= ($signed(A) < $signed(B));
+			`ALUCTL_6to4_BGE:	branch_active <= ($signed(A) >= $signed(B));
+			`ALUCTL_6to4_BLTU:	branch_active <= ($unsigned(A) < $unsigned(B));
+			`ALUCTL_6to4_BGEU:	branch_active <= ($unsigned(A) >= $unsigned(B));
 
-			default: branch_active = 1'b0;
+			default: branch_active <= 1'b0;
 		endcase
 	end
 endmodule

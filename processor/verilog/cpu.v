@@ -245,14 +245,21 @@ module Cpu #(
 	assign dataMem_memread = ex__cu_out_MemLoad;
 	assign dataMem_type_mask = ex__dataMem_type_mask;
 
+	Alu alu_main(
+		.clk (clk),
+		.alu_ctl (ex__alu_ctl),
+		.A (wb_x__rs1_fwd_value),
+		.B (ex__alu_operand_2),
+		
+		.result (mm__alu_result),
+		.branch_active (mm__alu_branch_active),
+	);
+
 	always @(posedge clk) begin
 		mm_x__insn_immI <= ex_wb__insn_immI;
 		mm_x__insn_rd <= ex__insn_rd;
 		mm_x__jump_target_index <= ex__jump_target_index;
 		mm__imm_value <= ex__imm_value;
-		mm__alu_ctl <= ex__alu_ctl;
-		mm__alu_operand_1 <= wb_x__rs1_fwd_value;
-		mm__alu_operand_2 <= ex__alu_operand_2;
 		// mm__insn_index <= ex_x__insn_index;
 		mm__predict <= ex__predict_out;
 
@@ -267,10 +274,9 @@ module Cpu #(
 
 	// reg [INSN_INDEX_WIDTH-1:0] 	mm__insn_index = 0;
 	reg [31:0] 	mm__imm_value = 0;
-	reg [6:0] 	mm__alu_ctl = 0;
-	reg [31:0] 	mm__alu_operand_1 = 0;
-	reg [31:0] 	mm__alu_operand_2 = 0;
 	reg mm__predict = 0;
+	wire [31:0] 	mm__alu_result;
+	wire mm__alu_branch_active;
 
 	reg [11:0] 	mm_x__insn_immI = 0;
 	reg [4:0] 	mm_x__insn_rd = 0;	
@@ -279,17 +285,6 @@ module Cpu #(
 	`define X(_, x) reg mm__cu_``x = 0;
 	`EX_MEM__CU_MUX_X
 	`undef X
-
-	Alu alu_main(
-		.clk (clk),
-		.alu_ctl (mm__alu_ctl),
-		.A (mm__alu_operand_1),
-		.B (mm__alu_operand_2),
-		.result (mm__alu_result),
-		.branch_active (mm__alu_branch_active),
-	);
-	wire [31:0] 	mm__alu_result;
-	wire mm__alu_branch_active;
 
 	Mux2to1 lui_mux(
 		.input0 (mm__alu_result),
