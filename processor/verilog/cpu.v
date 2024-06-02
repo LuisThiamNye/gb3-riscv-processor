@@ -9,7 +9,7 @@ module Cpu #(
 		output [INSN_INDEX_WIDTH-1:0] 	insnMem_index,
 
 		input [31:0]		dataMem_out,
-		output [31:0] 	dataMem_addr,
+		output [`DATA_ADDR_WIDTH-1:0] 	dataMem_addr,
 		output [31:0] 	dataMem_write_data,
 		output 				dataMem_memwrite,
 		output 				dataMem_memread,
@@ -107,12 +107,12 @@ module Cpu #(
 	Register_File register_file(
 		.clk (clk),
 		.write (mm__cu_RegWrite),
-		.wrAddr (mm_x__insn_rd),
-		.wrData (mm_x__reg_value_to_write),
-		.rdAddrA (fe_x__insn[19:15]), // rs1
-		.rdDataA (dc__rs1_out),
-		.rdAddrB (fe_x__insn[24:20]), // rs2
-		.rdDataB (dc__rs2_out)
+		.rd_index (mm_x__insn_rd),
+		.rd_value (mm_x__reg_value_to_write),
+		.rs1_index (fe_x__insn[19:15]),
+		.rs1_out (dc__rs1_out),
+		.rs2_index (fe_x__insn[24:20]),
+		.rs2_out (dc__rs2_out)
 	);
 	wire [31:0]	dc__rs1_out;
 	wire [31:0]	dc__rs2_out;
@@ -239,7 +239,7 @@ module Cpu #(
 	wire [31:0] ex__effective_address;
 
 	// Applies to loads and stores:
-	assign dataMem_addr = ex__effective_address;
+	assign dataMem_addr = ex__effective_address[`DATA_ADDR_WIDTH-1:0];
 	assign dataMem_write_data = wb_x__rs2_fwd_value;
 	assign dataMem_memwrite = ex__cu_out_MemStore;
 	assign dataMem_memread = ex__cu_out_MemLoad;

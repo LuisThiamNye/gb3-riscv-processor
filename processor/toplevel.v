@@ -82,7 +82,7 @@ module top (output [7:0] led);
 		.dataMem_type_mask(dataMem_type_mask)
 	);
 	wire [`INSN_INDEX_WIDTH-1:0]	insnMem_index;
-	wire [31:0]	dataMem_addr;
+	wire [`DATA_ADDR_WIDTH-1:0]	dataMem_addr;
 	wire [31:0]	dataMem_write_data;
 	wire				dataMem_memwrite;
 	wire				dataMem_memread;

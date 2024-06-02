@@ -3,7 +3,7 @@
 // This implementation assumes that loads and stores are naturally aligned.
 module Data_Memory (
 		input				clk,
-		input [31:0]	addr,
+		input [`DATA_ADDR_WIDTH-1:0]	addr,
 		input [31:0]	write_data,
 		input				memwrite,
 		input				memread,
@@ -29,7 +29,7 @@ module Data_Memory (
 	end
 	assign led = led_reg[7:0];
 
-	wire [9:0] word_index = addr[11:2] - `MEMORY_MAX_INSNS;
+	wire [`DATA_BLOCK_INDEX_WIDTH-1:0] word_index = addr[`DATA_BLOCK_INDEX_WIDTH-1+2:2] - `MEMORY_MAX_INSNS;
 
 	always @(posedge clk) begin
 		if (memwrite) begin
@@ -43,15 +43,14 @@ module Data_Memory (
 				4'b0000: data_block[word_index][7:0] <= write_data[7:0];
 			endcase
 		end else if(memread) begin
-			addr_buf <= addr;
+			addr_buf_byte_offset <= addr[1:0];
 			type_mask_buf <= type_mask;
 			word_buf <= data_block[word_index];
 		end
 	end
 
-	reg [11:0] 	addr_buf;
 	reg [3:1] 	type_mask_buf; // Sign and size
-	wire [1:0] 	addr_buf_byte_offset = addr_buf[1:0];
+	reg [1:0] 	addr_buf_byte_offset;
 	wire 				is_signed = type_mask_buf[3];
 
 	reg [31:0] word_buf; // Memory is read into this address.
