@@ -13,7 +13,7 @@ module Cpu #(
 		output [31:0] 	dataMem_write_data,
 		output 				dataMem_memwrite,
 		output 				dataMem_memread,
-		output [3:0] 	dataMem_type_mask,
+		output [3:1] 	dataMem_type_mask,
 	);
 
 	//
@@ -134,7 +134,7 @@ module Cpu #(
 		.func3 (dc__insn[14:12]),
 		.type_mask (dc__dataMem_type_mask)
 	);
-	wire [3:0] dc__dataMem_type_mask;
+	wire [3:1] dc__dataMem_type_mask;
 
 	always @(posedge clk) begin
 		ex__insn_rd <= dc__insn[11:7];
@@ -160,7 +160,7 @@ module Cpu #(
 	// ································································
 
 	reg [4:0] 	ex__insn_rd = 0;
-	reg [3:0] 	ex__dataMem_type_mask = 0;
+	reg [3:1] 	ex__dataMem_type_mask = 0;
 	reg [6:0] 	ex__alu_ctl = 0;
 	reg [31:0] 	ex__imm_value = 0;
 	reg ex__predict = 0;
@@ -250,7 +250,7 @@ module Cpu #(
 		.alu_ctl (ex__alu_ctl),
 		.A (wb_x__rs1_fwd_value),
 		.B (ex__alu_operand_2),
-		
+
 		.result (mm__alu_result),
 		.branch_active (mm__alu_branch_active),
 	);

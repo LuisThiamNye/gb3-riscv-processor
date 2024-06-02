@@ -86,7 +86,7 @@ module top (output [7:0] led);
 	wire [31:0]	dataMem_write_data;
 	wire				dataMem_memwrite;
 	wire				dataMem_memread;
-	wire [3:0]	dataMem_type_mask;
+	wire [3:1]	dataMem_type_mask;
 
 	Instruction_Memory insnMem( 
 		.clk(clk_main),
