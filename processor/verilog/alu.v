@@ -61,17 +61,6 @@ module Alu(
 	// 	.out(out_sll)
 	// );
 
-	// wire abc1 = A[31] == 0 && B[31] == 1;
-	// wire abc2 = A[31] == 1 && B[31] == 0;
-	// wire is_ltu = (abc1) || (out_sub[31] && !(abc2));
-	// wire is_lts = (abc2) || (out_sub[31] && !(abc1));
-
-	// wire is_ltu = (A[31] == 0 && B[31] == 1) || (out_sub[31] && !(A[31] == 1 && B[31] == 0));
-	// wire is_lts = (A[31] == 1 && B[31] == 0) || (out_sub[31] && !(A[31] == 0 && B[31] == 1));
-
-	// wire is_ltu = (A[31] == 0 && B[31] == 1) || ((A[31] == 1 && B[31] == 0) ? 0 : out_sub[31]);
-	// wire is_lts = (A[31] == 1 && B[31] == 0) || ((A[31] == 0 && B[31] == 1) ? 0 : out_sub[31]);
-
 	reg is_ltu;
 	always @* begin
 		case ({A[31], B[31]})
@@ -122,7 +111,7 @@ module Alu(
 
 	always @(posedge clk) begin
 		case (alu_ctl[6:4])
-			`ALUCTL_6to4_BEQ:	branch_active <= out_sub == 0; // @TODO @Resources: Reuse the subtraction result for the equality checks.
+			`ALUCTL_6to4_BEQ:	branch_active <= out_sub == 0;
 			`ALUCTL_6to4_BNE:	branch_active <= out_sub != 0;
 			`ALUCTL_6to4_BLT:	branch_active <= is_lts;
 			`ALUCTL_6to4_BGE:	branch_active <= !is_lts;
