@@ -82,23 +82,12 @@ module Type_Mask_Generator(
 		output [3:1]	type_mask,
 	);
 
-	reg [2:1] mask;
-
 	/*
 		sign - for LBU and LHU the sign bit is 0, indicating read data should be zero extended, otherwise sign extended
 		mask - for determining if the load/store operation is on word, halfword or byte
-
-		TODO - a Karnaugh map should be able to describe the mask without case, the case is for reading convenience
 	*/
 
-	always @(*) begin
-		case (func3[1:0])
-			2'b00: mask = 2'b00;	// Byte
-			2'b01: mask = 2'b01;	// Halfword
-			2'b10: mask = 2'b11;	// Word
-			default: mask = 0;
-		endcase
-	end
-
-	assign type_mask = {(~func3[2]), mask};
+	wire is_word = func3[1];
+	wire is_word_or_halfword = func3[1] | func3[0];
+	assign type_mask = {(~func3[2]), is_word, is_word_or_halfword};
 endmodule

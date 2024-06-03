@@ -1,7 +1,4 @@
-// The DSP block parameters are configured according to "add_sub_32_bypassed_unsigned".
-// See SBTICETechnologyLibrary201701.pdf, page 142.
-
-`define DSP_ADDER_ENABLE
+`include "../include/defines.v"
 
 `ifndef DSP_ADDER_ENABLE
 module Adder(
@@ -95,6 +92,9 @@ module Dsp_Adder_or_Subtractor(
 		.SIGNEXTIN(1'b0),
 		.SIGNEXTOUT()
 	);
+
+	// The DSP block parameters are configured according to "add_sub_32_bypassed_unsigned".
+	// See SBTICETechnologyLibrary201701.pdf, page 142.
 
 	defparam dsp_block.NEG_TRIGGER = 1'b0; // Rising edge
 	defparam dsp_block.C_REG = 1'b0;

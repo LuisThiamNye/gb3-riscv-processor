@@ -54,12 +54,6 @@ module Alu_Control_Unit(
 			// AUIPC, U-Type
 			`INSN_OPCODE_AUIPC: alu_ctl = `ALUCTL_6to0_AUIPC;
 
-			// JAL, UJ-Type
-			`INSN_OPCODE_JAL: alu_ctl = `ALUCTL_6to0_ILLEGAL;
-
-			// JALR, I-Type
-			`INSN_OPCODE_JALR: alu_ctl = `ALUCTL_6to0_ILLEGAL;
-
 			// Branch, SB-Type
 			`INSN_OPCODE_BRANCH:
 				case (func_code[2:0])
@@ -68,8 +62,7 @@ module Alu_Control_Unit(
 					3'b100: alu_ctl = `ALUCTL_6to0_BLT; // BLT conditions
 					3'b101: alu_ctl = `ALUCTL_6to0_BGE; // BGE conditions
 					3'b110: alu_ctl = `ALUCTL_6to0_BLTU; // BLTU conditions
-					3'b111: alu_ctl = `ALUCTL_6to0_BGEU; // BGEU conditions
-					default: alu_ctl = `ALUCTL_6to0_ILLEGAL;
+					/*3'b111*/default: alu_ctl = `ALUCTL_6to0_BGEU; // BGEU conditions
 				endcase
 
 			// Loads, I-Type
@@ -79,8 +72,7 @@ module Alu_Control_Unit(
 					3'b001: alu_ctl = `ALUCTL_6to0_LH; // LH
 					3'b010: alu_ctl = `ALUCTL_6to0_LW; // LW
 					3'b100: alu_ctl = `ALUCTL_6to0_LBU; // LBU
-					3'b101: alu_ctl = `ALUCTL_6to0_LHU; // LHU
-					default: alu_ctl = `ALUCTL_6to0_ILLEGAL;
+					/*3'b101*/default: alu_ctl = `ALUCTL_6to0_LHU; // LHU
 				endcase
 
 			// Stores, S-Type
@@ -88,8 +80,7 @@ module Alu_Control_Unit(
 				case (func_code[2:0])
 					3'b000: alu_ctl = `ALUCTL_6to0_SB; // SB
 					3'b001: alu_ctl = `ALUCTL_6to0_SH; // SH
-					3'b010: alu_ctl = `ALUCTL_6to0_SW; // SW
-					default: alu_ctl = `ALUCTL_6to0_ILLEGAL;
+					/*3'b010*/default: alu_ctl = `ALUCTL_6to0_SW; // SW
 				endcase
 
 			// Immediate operations, I-Type
@@ -102,37 +93,24 @@ module Alu_Control_Unit(
 					3'b110: alu_ctl = 7'b0000001; // ORI
 					3'b111: alu_ctl = 7'b0000000; // ANDI
 					3'b001: alu_ctl = 7'b0000101; // SLLI
-					3'b101: case (func_code[3])
-							1'b0: alu_ctl = 7'b0000011; // SRLI
-							1'b1: alu_ctl = 7'b0000100; // SRAI
-							default: alu_ctl = `ALUCTL_6to0_ILLEGAL;
-						endcase
-					default: alu_ctl = `ALUCTL_6to0_ILLEGAL;
+					/*3'b101*/default: alu_ctl = func_code[3] ? 7'b0000100 /*SRAI*/ : 7'b0000011 /*SRLI*/;
 				endcase
 
 			// ADD SUB & logic shifts, R-Type
 			`INSN_OPCODE_ALUOP:
 				case (func_code[2:0])
-					3'b000:
-						case(func_code[3])
-							1'b0: alu_ctl = 7'b0000010; // ADD
-							1'b1: alu_ctl = 7'b0000110; // SUB
-							default: alu_ctl = `ALUCTL_6to0_ILLEGAL;
-						endcase
+					3'b000: alu_ctl = func_code[3] ? 7'b0000110 /*SUB*/ : 7'b0000010 /*ADD*/;
 					3'b001: alu_ctl = 7'b0000101; // SLL
 					3'b010: alu_ctl = 7'b0000111; // SLT
 					3'b011: alu_ctl = 7'b0000111; // SLTU
 					3'b100: alu_ctl = 7'b0001000; // XOR
-					3'b101: case(func_code[3])
-							1'b0: alu_ctl = 7'b0000011; // SRL
-							1'b1: alu_ctl = 7'b0000100; // SRA untested
-							default: alu_ctl = `ALUCTL_6to0_ILLEGAL;
-						endcase
+					3'b101: alu_ctl = func_code[3] ? 7'b0000100 /*SRA untested*/ : 7'b0000011 /*SRL*/;
 					3'b110: alu_ctl = 7'b0000001; // OR
-					3'b111: alu_ctl = 7'b0000000; // AND
-					default: alu_ctl = `ALUCTL_6to0_ILLEGAL;
+					/*3'b111*/default: alu_ctl = 7'b0000000; // AND
 				endcase
 
+			// JAL, UJ-Type
+			// JALR, I-Type
 			default: alu_ctl = `ALUCTL_6to0_ILLEGAL;
 		endcase
 	end

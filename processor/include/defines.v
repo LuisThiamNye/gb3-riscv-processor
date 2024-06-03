@@ -1,3 +1,4 @@
+`define DSP_ADDER_ENABLE
 
 `define INSN_INDEX_WIDTH  10
 `define MEMORY_MAX_INSNS  (2**10)
