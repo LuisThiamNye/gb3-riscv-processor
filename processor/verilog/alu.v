@@ -88,7 +88,7 @@ module Alu(
 			`ALUCTL_3to0_SLL: result <= A << B[4:0];
 
 			// XOR (the fields also match other XOR variants)
-			/*`ALUCTL_3to0_XOR*/default: result <= A ^ B;
+			`ALUCTL_3to0_XOR: result <= A ^ B;
 		endcase
 	end
 
