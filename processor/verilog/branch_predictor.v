@@ -18,15 +18,15 @@ module Branch_Predictor #(
 		output				prediction,
 	);
 
-	Adder offset_adder(
-		.clk(clk),
-		.input1({(32-INSN_INDEX_WIDTH)'b0, insn_index}),
-		.input2({(32-INSN_INDEX_WIDTH)'b0, imm_offset[INSN_INDEX_WIDTH-1+2:2]}),
-		.out(jump_target_index_32),
-	);
-	wire [31:0] jump_target_index_32;
-	assign jump_target_index = jump_target_index_32[INSN_INDEX_WIDTH-1:0];
-	// assign jump_target_index = insn_index + imm_offset[INSN_INDEX_WIDTH-1+2:2]; // @NonDSPAdd: Could use a 16-bit DSP adder, but we need to consider the timing of clock signals.
+	// Adder offset_adder(
+	// 	.clk(clk),
+	// 	.input1({(32-INSN_INDEX_WIDTH)'b0, insn_index}),
+	// 	.input2({(32-INSN_INDEX_WIDTH)'b0, imm_offset[INSN_INDEX_WIDTH-1+2:2]}),
+	// 	.out(jump_target_index_32),
+	// );
+	// wire [31:0] jump_target_index_32;
+	// assign jump_target_index = jump_target_index_32[INSN_INDEX_WIDTH-1:0];
+	assign jump_target_index = insn_index + imm_offset[INSN_INDEX_WIDTH-1+2:2]; // @NonDSPAdd: Could use a 16-bit DSP adder, but we need to consider the timing of clock signals.
 
 	reg [1:0]	s = 2'b00;
 	reg mm_is_branch_reg = 1'b0;
