@@ -61,6 +61,17 @@ module Alu(
 	// 	.out(out_sll)
 	// );
 
+	// wire abc1 = A[31] == 0 && B[31] == 1;
+	// wire abc2 = A[31] == 1 && B[31] == 0;
+	// wire is_ltu = (abc1) || (out_sub[31] && !(abc2));
+	// wire is_lts = (abc2) || (out_sub[31] && !(abc1));
+
+	// wire is_ltu = (A[31] == 0 && B[31] == 1) || (out_sub[31] && !(A[31] == 1 && B[31] == 0));
+	// wire is_lts = (A[31] == 1 && B[31] == 0) || (out_sub[31] && !(A[31] == 0 && B[31] == 1));
+
+	wire is_ltu = (A[31] == 0 && B[31] == 1) || ((A[31] == 1 && B[31] == 0) ? 0 : out_sub[31]);
+	wire is_lts = (A[31] == 1 && B[31] == 0) || ((A[31] == 0 && B[31] == 1) ? 0 : out_sub[31]);
+
 	always @(posedge clk) begin
 		case (alu_ctl[3:0])
 			// AND (the fields also match ANDI and LUI)
@@ -76,7 +87,7 @@ module Alu(
 			`ALUCTL_3to0_SUB: result <= out_sub;
 
 			// SLT (the fields also matches all the other SLT variants)
-			`ALUCTL_3to0_SLT: result <= $signed(A) < $signed(B) ? 32'b1 : 32'b0;
+			`ALUCTL_3to0_SLT: result <= is_lts;
 
 			// SRL (the fields also matches the other SRL variants)
 			`ALUCTL_3to0_SRL: result <= A >> B[4:0];
@@ -96,10 +107,10 @@ module Alu(
 		case (alu_ctl[6:4])
 			`ALUCTL_6to4_BEQ:	branch_active <= out_sub == 0; // @TODO @Resources: Reuse the subtraction result for the equality checks.
 			`ALUCTL_6to4_BNE:	branch_active <= out_sub != 0;
-			`ALUCTL_6to4_BLT:	branch_active <= ($signed(A) < $signed(B));
-			`ALUCTL_6to4_BGE:	branch_active <= ($signed(A) >= $signed(B));
-			`ALUCTL_6to4_BLTU:	branch_active <= ($unsigned(A) < $unsigned(B));
-			`ALUCTL_6to4_BGEU:	branch_active <= ($unsigned(A) >= $unsigned(B));
+			`ALUCTL_6to4_BLT:	branch_active <= is_lts;
+			`ALUCTL_6to4_BGE:	branch_active <= !is_lts;
+			`ALUCTL_6to4_BLTU:	branch_active <= is_ltu;
+			`ALUCTL_6to4_BGEU:	branch_active <= !is_ltu;
 
 			default: branch_active <= 1'b0;
 		endcase
