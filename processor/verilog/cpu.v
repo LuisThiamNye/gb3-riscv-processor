@@ -216,14 +216,15 @@ module Cpu #(
 	);
 	wire [INSN_INDEX_WIDTH-1:0] ex__jump_target_index_base;
 
-	Adder jump_target_adder(
-		.input1 ({(31-INSN_INDEX_WIDTH)'b0, ex__jump_target_index_base}),
-		.input2 ({(31-INSN_INDEX_WIDTH)'b0, ex__imm_value[INSN_INDEX_WIDTH-1+2:2]}),
-		.out (ex__jump_target_index_32),
-		.clk (clk)
-	);
-	wire [31:0] ex__jump_target_index_32;
-	wire [INSN_INDEX_WIDTH-1:0] ex__jump_target_index = ex__jump_target_index_32[INSN_INDEX_WIDTH-1:0]; // @NonDSPAdd
+	// Adder jump_target_adder(
+	// 	.input1 ({(31-INSN_INDEX_WIDTH)'b0, ex__jump_target_index_base}),
+	// 	.input2 ({(31-INSN_INDEX_WIDTH)'b0, ex__imm_value[INSN_INDEX_WIDTH-1+2:2]}),
+	// 	.out (ex__jump_target_index_32),
+	// 	.clk (clk)
+	// );
+	// wire [31:0] ex__jump_target_index_32;
+	// wire [INSN_INDEX_WIDTH-1:0] ex__jump_target_index = ex__jump_target_index_32[INSN_INDEX_WIDTH-1:0];
+	wire [INSN_INDEX_WIDTH-1:0] ex__jump_target_index = ex__jump_target_index_base + ex__imm_value[INSN_INDEX_WIDTH-1+2:2]; // @NonDSPAdd
 
 	Mux2to1 alu_mux(
 		.input0 (wb_x__rs2_fwd_value),
