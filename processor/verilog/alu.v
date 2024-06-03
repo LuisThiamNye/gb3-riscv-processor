@@ -69,8 +69,25 @@ module Alu(
 	// wire is_ltu = (A[31] == 0 && B[31] == 1) || (out_sub[31] && !(A[31] == 1 && B[31] == 0));
 	// wire is_lts = (A[31] == 1 && B[31] == 0) || (out_sub[31] && !(A[31] == 0 && B[31] == 1));
 
-	wire is_ltu = (A[31] == 0 && B[31] == 1) || ((A[31] == 1 && B[31] == 0) ? 0 : out_sub[31]);
-	wire is_lts = (A[31] == 1 && B[31] == 0) || ((A[31] == 0 && B[31] == 1) ? 0 : out_sub[31]);
+	// wire is_ltu = (A[31] == 0 && B[31] == 1) || ((A[31] == 1 && B[31] == 0) ? 0 : out_sub[31]);
+	// wire is_lts = (A[31] == 1 && B[31] == 0) || ((A[31] == 0 && B[31] == 1) ? 0 : out_sub[31]);
+
+	reg is_ltu;
+	always @* begin
+		case ({A[31], B[31]})
+			2'b01: is_ltu = 1;
+			2'b10: is_ltu = 0;
+			default: is_ltu = out_sub[31];
+		endcase
+	end
+	reg is_lts;
+	always @* begin
+		case ({A[31], B[31]})
+			2'b01: is_lts = 0;
+			2'b10: is_lts = 1;
+			default: is_lts = out_sub[31];
+		endcase
+	end
 
 	always @(posedge clk) begin
 		case (alu_ctl[3:0])
