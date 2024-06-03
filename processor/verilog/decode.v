@@ -9,7 +9,6 @@ module Control_Unit(
 		`define X(x) output x,
 		`CONTROL_UNIT_FLAGS_X
 		`undef X
-		output fence,
 	);
 
 	// Note: All the 32-bit instructions in the base ISA have their lowest two bits set to 2'b11.
@@ -24,7 +23,6 @@ module Control_Unit(
 	wire Lui_or_Auipc = (~opcode[6]) & (opcode[4]) & (~opcode[3]) & (opcode[2]);
 	assign Lui = Lui_or_Auipc & (opcode[5]);
 	assign Auipc = Lui_or_Auipc & (~opcode[5]);
-	assign fence = (~opcode[5]) & opcode[3] & (opcode[2]); // FENCE or FENCE.I
 
 	// Determines whether the source of the second ALU operand is a register or an immediate.
 	assign AluImmediateOperand = ~(opcode[6] | opcode[4]) | (~opcode[5]);

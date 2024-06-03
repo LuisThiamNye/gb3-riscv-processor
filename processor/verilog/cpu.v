@@ -34,18 +34,12 @@ module Cpu #(
 	Mux2to1 #(.WIDTH(30)) insn_mux(
 		.input0 (insnMem_out[31:2]),
 		.input1 (30'b0),
-		.select (branch_jump_trigger | predict | mistake_trigger | dc_x__fence_signal), // Used for flushing.
+		.select (branch_jump_trigger | predict | mistake_trigger), // Used for flushing.
 		.out (fe_x__insn)
 	);
 	wire [31:2] fe_x__insn;
 
-	Mux2to1 #(.WIDTH(INSN_INDEX_WIDTH)) fence_mux(
-		.input0 (fe__pc_incremented),
-		.input1 (fe__pc_current),
-		.select (dc_x__fence_signal),
-		.out (fe_x__pc_next_successive)
-	);
-	wire [INSN_INDEX_WIDTH-1:0] fe_x__pc_next_successive;
+	wire [INSN_INDEX_WIDTH-1:0] fe_x__pc_next_successive = fe__pc_incremented;
 
 	always @(posedge clk) begin
 		dc__insn <= fe_x__insn;
@@ -70,10 +64,7 @@ module Cpu #(
 		`define X(x) .x (dc__cu_``x),
 		`CONTROL_UNIT_FLAGS_X
 		`undef X
-
-		.fence (dc_x__fence_signal),
 	);
-	wire dc_x__fence_signal; // Used in fe_ and dc_ stages.
 
 	`define CU_FLAGS_ASSIGN(i, x, PREFIX) assign PREFIX``__cuflags[i] = PREFIX``__cu_``x;
 	`define CU_FLAGS_OUT_WIRE(i, x, PREFIX) wire PREFIX``__cu_out_``x = PREFIX``__cuflags_out[i];
