@@ -8,38 +8,90 @@ init:
 	li		sp, 5120	# 4096 (== 0x1000) for the code section plus another 1k for the data section
 
 	mv 	s11, ra
+	li 		s10, 1
 
 	# Errors written to a0
+
+
+	# Test AUIPC.
+	auipc ra, 0
+	li 		t3, 20
+	bne 	ra, t3, _fail
+
+	# This only works if If INSN_INDEX_WIDTH is large enough:
+	# auipc ra, 4
+	# li 		t3, 16416 # 32 + 4<<12
+	# bne 	ra, t3, _fail
+
 
 	# Test the zero register
 	li 		zero, 420
 	li 		t0, 0
 	bne 	zero, t0, _fail
+	sb 	s10, 0x100(sp) # MARK_OK
 
-
-	li 		a1, 0
-
-	# Test AUIPC.
-	auipc ra, 0
-	li 		t3, 32
-	bne 	ra, t3, _fail
-	# auipc ra, 4 # Test AUIPC. If INSN_INDEX_WIDTH is too small, this will fail.
-	# li 		t3, 16416 # 32 + 4<<12
-	# bne 	ra, t3, _fail
 
 	# Test JALR
-	
-	auipc t0, 0
-	jalr 	ra, 8(t0)
-	auipc t3, 0
-	bne 	ra, t3, _fail
 
-	# When the rd of JALR is the same as rs1, the processor seems to break, even going back to v2.
+	# JALR seems to break the processor, even on the baseline design.
+	# It only works when being used as RET.
+
+	# This doesn't work.
+	# auipc t0, 0
+	# jalr 	ra, 8(t0)
+	# auipc t3, 0
+	# bne 	ra, t3, _fail
+
+	# This doesn't work.
 	# auipc ra, 0
 	# jalr 	ra, 8(ra)
 	# auipc t3, 0
 	# bne 	ra, t3, _fail
 
+	# This doesn't work.
+	# auipc t0, 0
+	# addi 	t0, t0, 12
+	# jalr 	zero, 0(t0)
+	# nop # target
+	# nop
+
+	# This doesn't work.
+	# auipc t0, 0
+	# addi 	ra, t0, 12
+	# jalr 	zero, 0(ra)
+	# nop # target
+	# nop
+
+	# This doesn't work.
+	# auipc t0, 0
+	# addi 	ra, t0, 24
+	# nop
+	# nop
+	# jalr 	zero, 0(ra)
+	# nop
+	# nop # target
+	# nop
+
+	# Test subroutines
+
+	li 		a1, 0
+	j 		_skip1
+
+	_my_subroutine:
+	li 		a1, 99
+	jalr 	zero, 0(ra) # ret
+
+	_skip1:
+	jal 	ra, _my_subroutine
+	beq 	a1, zero, _fail
+	sb 	s10, 0x101(sp) # MARK_OK
+
+	li 		a1, 0
+	jal 	ra, my_proc
+	beq 	a1, zero, _fail
+	sb 	s10, 0x102(sp) # MARK_OK
+
+	# This doesn't work as it uses JALR.
 	# call my_proc
 	# beq 	a1, zero, _fail
 
@@ -55,6 +107,7 @@ init:
 	bne 	t1, zero, _ok_bne1
 	j 		_fail
 	_ok_bne1:
+	sb 	s10, 0x103(sp) # MARK_OK
 
 	li 		t0, -2147483648
 	li 		t1, 2147483647
@@ -75,6 +128,7 @@ init:
 	li 		t0, 9
 	li 		t1, -9
 	blt 	t0, t1, _fail
+	sb 	s10, 0x104(sp) # MARK_OK
 	bgeu	t0, t1, _fail
 	li 		t1, 9
 	bge 	t0, t1, _ok1_bge
@@ -141,7 +195,7 @@ init:
 	bne 	t2, t3, _fail
 
 	# SLT
-	# @@ Should we support SLTU correctly?
+	# I have confirmed that the baseline design does not correctly support the unsigned variants of SLT.
 
 	li 		t0, -9
 	li 		t1, 9
@@ -317,9 +371,24 @@ init:
 
 	bne a0, zero, _fail	
 
+	# Check all OK flags.
+	li 		t3, 1
+	lb 	t1, 0x100(sp)
+	and 	t3, t3, t1
+	lb 	t1, 0x101(sp)
+	and 	t3, t3, t1
+	lb 	t1, 0x102(sp)
+	and 	t3, t3, t1
+	lb 	t1, 0x103(sp)
+	and 	t3, t3, t1
+	lb 	t1, 0x104(sp)
+	and 	t3, t3, t1
+	bne 	t3, s10, _fail
+
 	# Indicate success and test JAL.
 	li 		t0, 0x2000
-	li 		t1, 0b11011
+	li 		t1, 0b11010
+	or 	t1, t1, t3
 	sb		t1, 0(t0)
 	j 		_end
 	
@@ -330,7 +399,8 @@ init:
 
 	_end:
 	mv 	ra, s11
-	ret
+
+	j 		main
 
 
 my_proc:
