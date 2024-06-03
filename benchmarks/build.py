@@ -34,6 +34,14 @@ if action == "sf":
 	write_entire_file("run.m", s)
 	os.system("sf run.m")
 
+elif prog_name == "pnr":
+	BUILD_DIR = "../build"
+	CPU_DIR = "../processor"
+	p = subprocess.run(["yosys", "-q", "-l", BUILD_DIR+"/yosys_output.txt", "./yscripts/sail.ys"], cwd=CPU_DIR)
+	if p.returncode != 0:  exit(p.returncode)
+	p = subprocess.run(["nextpnr-ice40", "--up5k", "--package", "uwg30", "--json", BUILD_DIR+"/sail.json", "--pcf", "./pcf/sail.pcf", "--asc", BUILD_DIR+"/sail.asc", "-q", "-l", BUILD_DIR+"/nextpnr_log.txt", * args[2:]], cwd=CPU_DIR)
+	if p.returncode != 0:  exit(p.returncode)
+
 elif prog_name == "p":
 	p = subprocess.run(["icetime", "-p", "pcf/sail.pcf", "-P", "uwg30", "-d", "up5k", "-t", "-r", "../build/icetime_report.txt", "-j", "../build/icetime_report.json", "-o", "../build/icetime_netlist.v", "../build/sail.asc"], cwd="../processor")
 	if p.returncode != 0:  exit(p.returncode)
