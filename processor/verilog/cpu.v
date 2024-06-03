@@ -22,13 +22,14 @@ module Cpu #(
 
 	reg [INSN_INDEX_WIDTH-1:0] fe__pc_current = 0;
 
-	// Adder pc_adder( // Increments the program counter.
-	// 	.input1 (fe__pc_current),
-	// 	.input2 (32'b1),
-	// 	.out (fe__pc_incremented),
-	// 	.clk (clk)
-	// );
-	wire [INSN_INDEX_WIDTH-1:0] fe__pc_incremented = fe__pc_current + 1; // @NonDSPAdd
+	Adder pc_adder( // Increments the program counter.
+		.input1 ({(32-INSN_INDEX_WIDTH)'b0, fe__pc_current}),
+		.input2 (32'b1),
+		.out (fe__pc_incremented_32),
+		.clk (clk)
+	);
+	wire [31:0] fe__pc_incremented_32;
+	wire [INSN_INDEX_WIDTH-1:0] fe__pc_incremented = fe__pc_incremented_32[INSN_INDEX_WIDTH-1:0]; // @NonDSPAdd
 
 	Mux2to1 #(.WIDTH(30)) insn_mux(
 		.input0 (insnMem_out[31:2]),
@@ -215,13 +216,14 @@ module Cpu #(
 	);
 	wire [INSN_INDEX_WIDTH-1:0] ex__jump_target_index_base;
 
-	// Adder jump_target_adder(
-	// 	.input1 (ex__jump_target_index_base),
-	// 	.input2 (ex__imm_value[INSN_INDEX_WIDTH-1+2:2]),
-	// 	.out (ex__jump_target_index),
-	// 	.clk (clk)
-	// );
-	wire [INSN_INDEX_WIDTH-1:0] ex__jump_target_index = ex__jump_target_index_base + ex__imm_value[INSN_INDEX_WIDTH-1+2:2]; // @NonDSPAdd
+	Adder jump_target_adder(
+		.input1 ({(31-INSN_INDEX_WIDTH)'b0, ex__jump_target_index_base}),
+		.input2 ({(31-INSN_INDEX_WIDTH)'b0, ex__imm_value[INSN_INDEX_WIDTH-1+2:2]}),
+		.out (ex__jump_target_index_32),
+		.clk (clk)
+	);
+	wire [31:0] ex__jump_target_index_32;
+	wire [INSN_INDEX_WIDTH-1:0] ex__jump_target_index = ex__jump_target_index_32[INSN_INDEX_WIDTH-1:0]; // @NonDSPAdd
 
 	Mux2to1 alu_mux(
 		.input0 (wb_x__rs2_fwd_value),
