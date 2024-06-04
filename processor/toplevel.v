@@ -42,31 +42,31 @@ module top (output [7:0] led);
 
 	// We use the iCE40's hard primitive for the clock source.
 	// We can divide by 1, 2, 4, or 8.
-	SB_HFOSC #(.CLKHF_DIV("0b00")) OSCInst0 (
+	SB_HFOSC #(.CLKHF_DIV("0b01")) OSCInst0 (
 		.CLKHFEN(ENCLKHF),
 		.CLKHFPU(CLKHF_POWERUP),
-		.CLKHF(clk_osc)
+		.CLKHF(clk_main)
 	);
-	wire clk_osc;
+	// wire clk_osc;
 
-	// Parameters can be generated with the `icepll` command.
-	SB_PLL40_CORE #(
-		.PLLOUT_SELECT("GENCLK"), // Output the internally generated frequency without any phase shift.
-		.FEEDBACK_PATH("SIMPLE"),
-		.DIVR(4'b0010),
-		.DIVF(7'b0101110),
-		.DIVQ(3'b101),
-		.FILTER_RANGE(3'b001),
-		.ENABLE_ICEGATE(0), // Power-down control functionality.
-	) pll_instance (
-		.REFERENCECLK(clk_osc),
-		.RESETB(1'b1), // Active low.
-		.BYPASS(1'b0),
+	// // Parameters can be generated with the `icepll` command.
+	// SB_PLL40_CORE #(
+	// 	.PLLOUT_SELECT("GENCLK"), // Output the internally generated frequency without any phase shift.
+	// 	.FEEDBACK_PATH("SIMPLE"),
+	// 	.DIVR(4'b0010),
+	// 	.DIVF(7'b0101110),
+	// 	.DIVQ(3'b101),
+	// 	.FILTER_RANGE(3'b001),
+	// 	.ENABLE_ICEGATE(0), // Power-down control functionality.
+	// ) pll_instance (
+	// 	.REFERENCECLK(clk_osc),
+	// 	.RESETB(1'b1), // Active low.
+	// 	.BYPASS(1'b0),
 
-		// Outputs:
-		// .LOCK(pll_lock), // Indicates that the PLL has achived the frequency with good phase lock.
-		.PLLOUTCORE(clk_main), // Not valid nor stable until LOCK remains high.
-	);
+	// 	// Outputs:
+	// 	// .LOCK(pll_lock), // Indicates that the PLL has achived the frequency with good phase lock.
+	// 	.PLLOUTCORE(clk_main), // Not valid nor stable until LOCK remains high.
+	// );
 	wire clk_main; // 23.5 MHz
 
 	Cpu processor(

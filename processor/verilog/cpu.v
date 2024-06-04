@@ -29,7 +29,8 @@ module Cpu #(
 		.clk (clk)
 	);
 	wire [31:0] fe__pc_incremented_32;
-	wire [INSN_INDEX_WIDTH-1:0] fe__pc_incremented = fe__pc_incremented_32[INSN_INDEX_WIDTH-1:0]; // @NonDSPAdd
+	wire [INSN_INDEX_WIDTH-1:0] fe__pc_incremented = fe__pc_incremented_32[INSN_INDEX_WIDTH-1:0];
+	// wire [INSN_INDEX_WIDTH-1:0] fe__pc_incremented = fe__pc_current + 1; // @NonDSPAdd
 
 	Mux2to1 #(.WIDTH(30)) insn_mux(
 		.input0 (insnMem_out[31:2]),
