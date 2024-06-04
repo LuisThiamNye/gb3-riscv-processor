@@ -53,10 +53,10 @@ module top (output [7:0] led);
 	SB_PLL40_CORE #(
 		.PLLOUT_SELECT("GENCLK"), // Output the internally generated frequency without any phase shift.
 		.FEEDBACK_PATH("SIMPLE"),
-		.DIVR(4'b0000),
-		.DIVF(7'b0001101),
+		.DIVR(4'b0010),
+		.DIVF(7'b0101110),
 		.DIVQ(3'b101),
-		.FILTER_RANGE(3'b100),
+		.FILTER_RANGE(3'b001),
 		.ENABLE_ICEGATE(0), // Power-down control functionality.
 	) pll_instance (
 		.REFERENCECLK(clk_osc),
@@ -67,7 +67,7 @@ module top (output [7:0] led);
 		// .LOCK(pll_lock), // Indicates that the PLL has achived the frequency with good phase lock.
 		.PLLOUTCORE(clk_main), // Not valid nor stable until LOCK remains high.
 	);
-	wire clk_main; // 21 MHz
+	wire clk_main; // 23.5 MHz
 
 	Cpu processor(
 		.clk(clk_main),
@@ -86,7 +86,7 @@ module top (output [7:0] led);
 	wire [31:0]	dataMem_write_data;
 	wire				dataMem_memwrite;
 	wire				dataMem_memread;
-	wire [3:1]	dataMem_type_mask;
+	wire [2:2]	dataMem_type_mask;
 
 	Instruction_Memory insnMem( 
 		.clk(clk_main),

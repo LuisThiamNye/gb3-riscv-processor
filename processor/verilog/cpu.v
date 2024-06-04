@@ -13,7 +13,7 @@ module Cpu #(
 		output [31:0] 	dataMem_write_data,
 		output 				dataMem_memwrite,
 		output 				dataMem_memread,
-		output [3:1] 	dataMem_type_mask,
+		output [2:2] 	dataMem_type_mask,
 	);
 
 	//
@@ -73,15 +73,14 @@ module Cpu #(
 		`X(0, Jalr) \
 		`X(1, AluImmediateOperand) \
 		`X(2, Lui) \
-		`X(3, Auipc) \
-		`X(4, Branch) \
-		`X(5, MemLoad) \
-		`X(6, MemStore) \
-		`X(7, RegWrite) \
-		`X(8, Jump) \
+		`X(3, Branch) \
+		`X(4, MemLoad) \
+		`X(5, MemStore) \
+		`X(6, RegWrite) \
+		`X(7, Jump) \
 
-	wire [8:0] dc__cuflags;
-	wire [8:0] dc__cuflags_out;
+	wire [7:0] dc__cuflags;
+	wire [7:0] dc__cuflags_out;
 
 	`define X(i, x) `CU_FLAGS_ASSIGN(i, x, dc)
 	`DC_EX__CU_MUX_X
@@ -92,7 +91,7 @@ module Cpu #(
 
 	Mux2to1 #(.WIDTH($bits(dc__cuflags))) cont_mux(
 		.input0(dc__cuflags),
-		.input1(9'b0),
+		.input1(8'b0),
 		.select(branch_jump_trigger | mistake_trigger), // Used for flushing.
 		.out(dc__cuflags_out),
 	);
@@ -127,7 +126,7 @@ module Cpu #(
 		.func3 (dc__insn[14:12]),
 		.type_mask (dc__dataMem_type_mask)
 	);
-	wire [3:1] dc__dataMem_type_mask;
+	wire [2:2] dc__dataMem_type_mask;
 
 	always @(posedge clk) begin
 		ex__insn_rd <= dc__insn[11:7];
@@ -153,7 +152,7 @@ module Cpu #(
 	// ································································
 
 	reg [4:0] 	ex__insn_rd = 0;
-	reg [3:1] 	ex__dataMem_type_mask = 0;
+	reg [2:2] 	ex__dataMem_type_mask = 0;
 	reg [6:0] 	ex__alu_ctl = 0;
 	reg [31:0] 	ex__imm_value = 0;
 	reg ex__predict = 0;
@@ -170,16 +169,15 @@ module Cpu #(
 	`undef X
 
 	`define EX_MEM__CU_MUX_X \
-		`X(0, Auipc) \
-		`X(1, Branch) \
-		`X(2, MemLoad) \
-		`X(3, MemStore) \
-		`X(4, RegWrite) \
-		`X(5, Jump) \
-		`X(6, Lui) \
+		`X(0, Branch) \
+		`X(1, MemLoad) \
+		`X(2, MemStore) \
+		`X(3, RegWrite) \
+		`X(4, Jump) \
+		`X(5, Lui) \
 
-	wire [6:0] ex__cuflags;
-	wire [6:0] ex__cuflags_out;
+	wire [5:0] ex__cuflags;
+	wire [5:0] ex__cuflags_out;
 
 	`define X(i, x) `CU_FLAGS_ASSIGN(i, x, ex)
 	`EX_MEM__CU_MUX_X
@@ -190,7 +188,7 @@ module Cpu #(
 
 	Mux2to1 #(.WIDTH($bits(ex__cuflags)+1)) ex_cont_mux(
 		.input0 ({ex__cuflags, ex__predict}),
-		.input1 (8'b0),
+		.input1 (7'b0),
 		.select (branch_jump_trigger),
 		.out ({ex__cuflags_out, ex__predict_out})
 	);
@@ -295,25 +293,17 @@ module Cpu #(
 	wire mm_x__actual_branch_decision;
 	wire branch_jump_trigger;
 
-	Mux2to1 auipc_mux(
-		.input0 (mm__alu_or_lui_result),
-		.input1 ({(30-INSN_INDEX_WIDTH)'b0, mm_x__jump_target_index, 2'b0}),
-		.select (mm__cu_Auipc),
-		.out (mm__alu_or_lui_or_auipc_result)
-	);
-	wire [31:0]	mm__alu_or_lui_or_auipc_result;
-
 	// A copy of the writeback wb_mux, but in MEM stage.
 	Mux2to1 mem_regwb_mux(
-		.input0 (mm__alu_or_lui_or_auipc_result),
+		.input0 (mm__alu_or_lui_result),
 		.input1 (dataMem_out),
 		.select (mm__cu_MemLoad),
-		.out (mm__lui_or_auipc_or_memload_result)
+		.out (mm__lui_or_memload_result)
 	);
-	wire[31:0] mm__lui_or_auipc_or_memload_result;
+	wire[31:0] mm__lui_or_memload_result;
 
 	Mux2to1 reg_dat_mux(
-		.input0 (mm__lui_or_auipc_or_memload_result),
+		.input0 (mm__lui_or_memload_result),
 		.input1 ({(30-INSN_INDEX_WIDTH)'b0, ex_x__insn_index, 2'b0}),
 		.select (mm__cu_Jump),
 		.out (mm_x__reg_value_to_write)
@@ -332,7 +322,7 @@ module Cpu #(
 		wb__insn_immI <= mm_x__insn_immI;
 		wb__insn_rd <= mm_x__insn_rd;
 		wb__dataMem_out <= dataMem_out;
-		wb__alu_or_lui_or_auipc_result <= mm__alu_or_lui_or_auipc_result;
+		wb__alu_or_lui_result <= mm__alu_or_lui_result;
 
 		wb__cu_RegWrite <= mm__cu_RegWrite;
 		wb__cu_MemLoad <= mm__cu_MemLoad;
@@ -346,18 +336,18 @@ module Cpu #(
 	reg [11:0] 	wb__insn_immI = 0;
 	reg [4:0] 	wb__insn_rd = 0;
 	reg [31:0] 	wb__dataMem_out = 0;
-	reg [31:0] 	wb__alu_or_lui_or_auipc_result = 0;
+	reg [31:0] 	wb__alu_or_lui_result = 0;
 	reg wb__cu_RegWrite = 0;
 	reg wb__cu_MemLoad = 0;
 	reg wb__cu_Jump = 0;
 
 	Mux2to1 wb_mux(
-		.input0 (wb__alu_or_lui_or_auipc_result),
+		.input0 (wb__alu_or_lui_result),
 		.input1 (wb__dataMem_out),
 		.select (wb__cu_MemLoad),
-		.out (wb__alu_or_lui_or_auipc_or_memload_result)
+		.out (wb__alu_or_lui_or_memload_result)
 	);
-	wire [31:0] wb__alu_or_lui_or_auipc_or_memload_result;
+	wire [31:0] wb__alu_or_lui_or_memload_result;
 
 	Forwarding_Unit forwarding_unit(
 		.rs1 (ex_wb__rs1_index),
@@ -398,7 +388,7 @@ module Cpu #(
 
 	Mux2to1 wbfwd1_mux(
 		.input0 (wb__memfwd1_mux_out),
-		.input1 (wb__alu_or_lui_or_auipc_or_memload_result),
+		.input1 (wb__alu_or_lui_or_memload_result),
 		.select (wb__wbfwd1_enable),
 		.out (wb_x__rs1_fwd_value)
 	);
@@ -406,7 +396,7 @@ module Cpu #(
 
 	Mux2to1 wbfwd2_mux(
 		.input0 (wb__memfwd2_mux_out),
-		.input1 (wb__alu_or_lui_or_auipc_or_memload_result),
+		.input1 (wb__alu_or_lui_or_memload_result),
 		.select (wb__wbfwd2_enable),
 		.out (wb_x__rs2_fwd_value)
 	);

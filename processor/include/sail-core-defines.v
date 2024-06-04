@@ -56,8 +56,8 @@
 `define ALUCTL_6to0_SH			7'b0000010
 `define ALUCTL_6to0_SW			7'b0000010
 `define ALUCTL_6to0_ADDI		7'b0000010
-`define ALUCTL_6to0_SLTI		7'b0000111
-`define ALUCTL_6to0_SLTIU		7'b0000111
+// `define ALUCTL_6to0_SLTI		7'b0000111
+// `define ALUCTL_6to0_SLTIU		7'b0000111
 `define ALUCTL_6to0_XORI		7'b0001000
 `define ALUCTL_6to0_ORI			7'b0000001
 `define ALUCTL_6to0_ANDI		7'b0000000
@@ -67,7 +67,7 @@
 `define ALUCTL_6to0_ADD			7'b0000010
 `define ALUCTL_6to0_SUB			7'b0000110
 `define ALUCTL_6to0_SLL			7'b0000101
-`define ALUCTL_6to0_SLT			7'b0000111
+// `define ALUCTL_6to0_SLT			7'b0000111
 `define ALUCTL_6to0_SLTU		7'b0000111
 `define ALUCTL_6to0_XOR			7'b0001000
 `define ALUCTL_6to0_SRL			7'b0000011
@@ -100,8 +100,8 @@
 `define ALUCTL_3to0_SH			4'b0010
 `define ALUCTL_3to0_SW			4'b0010
 `define ALUCTL_3to0_ADDI		4'b0010
-`define ALUCTL_3to0_SLTI		4'b0111
-`define ALUCTL_3to0_SLTIU		4'b0111
+// `define ALUCTL_3to0_SLTI		4'b0111
+// `define ALUCTL_3to0_SLTIU		4'b0111
 `define ALUCTL_3to0_XORI		4'b1000
 `define ALUCTL_3to0_ORI			4'b0001
 `define ALUCTL_3to0_ANDI		4'b0000
@@ -111,7 +111,7 @@
 `define ALUCTL_3to0_ADD			4'b0010
 `define ALUCTL_3to0_SUB			4'b0110
 `define ALUCTL_3to0_SLL			4'b0101
-`define ALUCTL_3to0_SLT			4'b0111
+// `define ALUCTL_3to0_SLT			4'b0111
 `define ALUCTL_3to0_SLTU		4'b0111
 `define ALUCTL_3to0_XOR			4'b1000
 `define ALUCTL_3to0_SRL			4'b0011
@@ -144,8 +144,8 @@
 `define ALUCTL_6to4_SH			3'b000
 `define ALUCTL_6to4_SW			3'b000
 `define ALUCTL_6to4_ADDI		3'b000
-`define ALUCTL_6to4_SLTI		3'b000
-`define ALUCTL_6to4_SLTIU		3'b000
+// `define ALUCTL_6to4_SLTI		3'b000
+// `define ALUCTL_6to4_SLTIU		3'b000
 `define ALUCTL_6to4_XORI		3'b000
 `define ALUCTL_6to4_ORI			3'b000
 `define ALUCTL_6to4_ANDI		3'b000
@@ -155,7 +155,7 @@
 `define ALUCTL_6to4_ADD			3'b000
 `define ALUCTL_6to4_SUB			3'b000
 `define ALUCTL_6to4_SLL			3'b000
-`define ALUCTL_6to4_SLT			3'b000
+// `define ALUCTL_6to4_SLT			3'b000
 `define ALUCTL_6to4_SLTU		3'b000
 `define ALUCTL_6to4_XOR			3'b000
 `define ALUCTL_6to4_SRL			3'b000
@@ -190,14 +190,14 @@
 `define INSN_FUNCCODE_2to0_SH			3'b001
 `define INSN_FUNCCODE_2to0_SW			3'b010
 `define INSN_FUNCCODE_2to0_ADDI			3'b000
-`define INSN_FUNCCODE_2to0_SLTI			3'b010
-`define INSN_FUNCCODE_2to0_SLTIU			3'b011
+// `define INSN_FUNCCODE_2to0_SLTI			3'b010
+// `define INSN_FUNCCODE_2to0_SLTIU			3'b011
 `define INSN_FUNCCODE_2to0_XORI			3'b100
 `define INSN_FUNCCODE_2to0_ORI			3'b110
 `define INSN_FUNCCODE_2to0_ANDI			3'b111
 `define INSN_FUNCCODE_2to0_SLLI			3'b001
 `define INSN_FUNCCODE_2to0_SLL			3'b001
-`define INSN_FUNCCODE_2to0_SLT			3'b010
+// `define INSN_FUNCCODE_2to0_SLT			3'b010
 `define INSN_FUNCCODE_2to0_SLTU			3'b011
 `define INSN_FUNCCODE_2to0_XOR			3'b100
 `define INSN_FUNCCODE_2to0_OR			3'b110

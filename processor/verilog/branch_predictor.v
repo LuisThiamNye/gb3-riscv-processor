@@ -42,7 +42,7 @@ module Branch_Predictor #(
 	*/
 	always @(posedge clk) begin
 		// Update our state based on the result of the last branch.
-		if (mm_is_branch) begin
+		if (mm_is_branch_reg) begin
 			s[1] <= (s[1]&s[0]) | (s[0]&actual_branch_decision) | (s[1]&actual_branch_decision);
 			s[0] <= (s[1]&(!s[0])) | ((!s[0])&actual_branch_decision) | (s[1]&actual_branch_decision);
 		end

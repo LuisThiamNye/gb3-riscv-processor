@@ -49,12 +49,6 @@ module Alu(
 	// 	.out(out_srl)
 	// );
 
-	// Alu_op_sra op_sra(
-	// 	.A(A),
-	// 	.B(B[4:0]),
-	// 	.out(out_sra)
-	// );
-
 	// Alu_op_sll op_sll(
 	// 	.A(A),
 	// 	.B(B[4:0]),
@@ -93,13 +87,10 @@ module Alu(
 			`ALUCTL_3to0_SUB: result <= out_sub;
 
 			// SLT (the fields also matches all the other SLT variants)
-			`ALUCTL_3to0_SLT: result <= is_lts;
+			`ALUCTL_3to0_SLTU: result <= is_lts;
 
 			// SRL (the fields also matches the other SRL variants)
 			`ALUCTL_3to0_SRL: result <= A >> B[4:0];
-
-			// SRA (the fields also matches the other SRA variants)
-			`ALUCTL_3to0_SRA: result <= $signed(A) >>> B[4:0];
 
 			// SLL (the fields also match the other SLL variants)
 			`ALUCTL_3to0_SLL: result <= A << B[4:0];
@@ -128,12 +119,6 @@ module Alu_op_srl(
 		output [31:0] out,
 	);
 	assign out = A >> B;
-endmodule
-module Alu_op_sra(
-		input [31:0]	A, input [4:0]	B,
-		output [31:0] out,
-	);
-	assign out = $signed(A) >>> B;
 endmodule
 module Alu_op_sll(
 		input [31:0]	A, input [4:0]	B,

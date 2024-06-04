@@ -3,6 +3,7 @@
 import sys
 import os
 import subprocess
+import shutil
 
 def read_entire_file(path):
 	s = ""
@@ -33,6 +34,10 @@ if action == "sf":
 	s = s.replace("%", prog_name)
 	write_entire_file("run.m", s)
 	os.system("sf run.m")
+
+elif prog_name == "c":
+	shutil.copyfile("../competition-benchmark-2024-program.hex", "../processor/programs/program.hex")
+	shutil.copyfile("../competition-benchmark-2024-data.hex", "../processor/programs/data.hex")
 
 elif prog_name == "pnr":
 	BUILD_DIR = "../build"

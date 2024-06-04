@@ -18,5 +18,4 @@
 	`X(AluImmediateOperand) \
 	`X(Jump) \
 	`X(Jalr) \
-	`X(Lui) \
-	`X(Auipc)
+	`X(Lui)

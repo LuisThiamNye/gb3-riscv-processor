@@ -21,8 +21,7 @@ module Control_Unit(
 	assign Jump = (opcode[6]) & (opcode[5]) & (~opcode[4]) & (opcode[2]); // JAL or JALR.
 	assign Jalr = Jump & (~opcode[3]);
 	wire Lui_or_Auipc = (~opcode[6]) & (opcode[4]) & (~opcode[3]) & (opcode[2]);
-	assign Lui = Lui_or_Auipc & (opcode[5]);
-	assign Auipc = Lui_or_Auipc & (~opcode[5]);
+	assign Lui = Lui_or_Auipc;
 
 	// Determines whether the source of the second ALU operand is a register or an immediate.
 	assign AluImmediateOperand = ~(opcode[6] | opcode[4]) | (~opcode[5]);
@@ -48,9 +47,6 @@ module Alu_Control_Unit(
 		case (opcode)
 			// LUI, U-Type
 			`INSN_OPCODE_LUI: alu_ctl = `ALUCTL_6to0_LUI;
-
-			// AUIPC, U-Type
-			`INSN_OPCODE_AUIPC: alu_ctl = `ALUCTL_6to0_AUIPC;
 
 			// Branch, SB-Type
 			`INSN_OPCODE_BRANCH:
@@ -85,8 +81,6 @@ module Alu_Control_Unit(
 			`INSN_OPCODE_IMMOP:
 				case (func_code[2:0])
 					3'b000: alu_ctl = 7'b0000010; // ADDI
-					3'b010: alu_ctl = 7'b0000111; // SLTI
-					3'b011: alu_ctl = 7'b0000111; // SLTIU
 					3'b100: alu_ctl = 7'b0001000; // XORI
 					3'b110: alu_ctl = 7'b0000001; // ORI
 					3'b111: alu_ctl = 7'b0000000; // ANDI
@@ -99,7 +93,6 @@ module Alu_Control_Unit(
 				case (func_code[2:0])
 					3'b000: alu_ctl = func_code[3] ? 7'b0000110 /*SUB*/ : 7'b0000010 /*ADD*/;
 					3'b001: alu_ctl = 7'b0000101; // SLL
-					3'b010: alu_ctl = 7'b0000111; // SLT
 					3'b011: alu_ctl = 7'b0000111; // SLTU
 					3'b100: alu_ctl = 7'b0001000; // XOR
 					3'b101: alu_ctl = func_code[3] ? 7'b0000100 /*SRA untested*/ : 7'b0000011 /*SRL*/;
