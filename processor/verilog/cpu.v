@@ -35,7 +35,7 @@ module Cpu #(
 	Mux2to1 #(.WIDTH(30)) insn_mux(
 		.input0 (insnMem_out[31:2]),
 		.input1 (30'b0),
-		.select (branch_jump_trigger | predict | mistake_trigger), // Used for flushing.
+		.select (branch_jump_trigger), // Used for flushing.
 		.out (fe_x__insn)
 	);
 	wire [31:2] fe_x__insn;
@@ -93,7 +93,7 @@ module Cpu #(
 	Mux2to1 #(.WIDTH($bits(dc__cuflags))) cont_mux(
 		.input0(dc__cuflags),
 		.input1(8'b0),
-		.select(branch_jump_trigger | mistake_trigger), // Used for flushing.
+		.select(branch_jump_trigger), // Used for flushing.
 		.out(dc__cuflags_out),
 	);
 
@@ -134,7 +134,6 @@ module Cpu #(
 		ex__imm_value <= dc__imm_value;
 		ex__dataMem_type_mask <= dc__dataMem_type_mask;
 		ex__alu_ctl <= dc__alu_ctl;
-		ex__predict <= predict;
 
 		ex_wb__insn_immI <= dc__insn[31:20];
 		ex_x__insn_index <= dc__insn_index;
@@ -156,7 +155,6 @@ module Cpu #(
 	reg [2:2] 	ex__dataMem_type_mask = 0;
 	reg [6:0] 	ex__alu_ctl = 0;
 	reg [31:0] 	ex__imm_value = 0;
-	reg ex__predict = 0;
 	
 	reg [11:0] 	ex_wb__insn_immI = 0;
 	reg [INSN_INDEX_WIDTH-1:0] 	ex_x__insn_index = 0;
@@ -187,13 +185,12 @@ module Cpu #(
 	`EX_MEM__CU_MUX_X
 	`undef X
 
-	Mux2to1 #(.WIDTH($bits(ex__cuflags)+1)) ex_cont_mux(
-		.input0 ({ex__cuflags, ex__predict}),
-		.input1 (7'b0),
+	Mux2to1 #(.WIDTH($bits(ex__cuflags))) ex_cont_mux(
+		.input0 ({ex__cuflags}),
+		.input1 (6'b0),
 		.select (branch_jump_trigger),
-		.out ({ex__cuflags_out, ex__predict_out})
+		.out ({ex__cuflags_out})
 	);
-	wire ex__predict_out;
 
 	// For instructions that calculate an instruction address:
 	// JALR calculates the jump address relative to a register value.
@@ -248,7 +245,6 @@ module Cpu #(
 		mm_x__insn_rd <= ex__insn_rd;
 		mm_x__jump_target_index <= ex__jump_target_index;
 		mm__imm_value <= ex__imm_value;
-		mm__predict <= ex__predict_out;
 
 		`define X(i, x) mm__cu_``x <= ex__cuflags_out[i];
 		`EX_MEM__CU_MUX_X
@@ -260,7 +256,6 @@ module Cpu #(
 	// ································································
 
 	reg [31:0] 	mm__imm_value = 0;
-	reg mm__predict = 0;
 	wire [31:0] 	mm__alu_result;
 	wire mm__alu_branch_active;
 
@@ -283,15 +278,10 @@ module Cpu #(
 	Branch_Decider branch_decide(
 		.is_branch (mm__cu_Branch),
 		.is_jump (mm__cu_Jump),
-		.predicted (mm__predict),
 		.branch_active (mm__alu_branch_active),
 
-		.o_mispredict (mistake_trigger),
-		.o_should_branch (mm_x__actual_branch_decision),
 		.o_branch_jump_trigger (branch_jump_trigger)
 	);
-	wire mistake_trigger;
-	wire mm_x__actual_branch_decision;
 	wire branch_jump_trigger;
 
 	// A copy of the writeback wb_mux, but in MEM stage.
@@ -409,35 +399,16 @@ module Cpu #(
 
 	Branch_Predictor branch_predictor(
 		.clk (clk),
-		.dc_is_branch (dc__cu_out_Branch),
 		.insn_index (dc__insn_index),
 		.imm_offset (dc__imm_value),
 
-		.mm_is_branch (mm__cu_Branch),
-		.actual_branch_decision (mm_x__actual_branch_decision),
-
 		// Outputs
 		.jump_target_index (bp__jump_target_index),
-		.prediction (predict)
 	);
 	wire [INSN_INDEX_WIDTH-1:0] bp__jump_target_index;
-	wire predict;
+	wire [INSN_INDEX_WIDTH-1:0] bp__predicted_next_insn_index = fe_x__pc_next_successive;
 
-	Mux2to1 #(.WIDTH(INSN_INDEX_WIDTH)) branch_predictor_mux(
-		.input0 (fe_x__pc_next_successive),
-		.input1 (bp__jump_target_index),
-		.select (predict),
-		.out (bp__predicted_next_insn_index)
-	);
-	wire [INSN_INDEX_WIDTH-1:0] bp__predicted_next_insn_index;
-
-	Mux2to1 #(.WIDTH(INSN_INDEX_WIDTH)) mistaken_branch_mux(
-		.input0 (bp__predicted_next_insn_index),
-		.input1 (ex_x__insn_index),
-		.select (mistake_trigger),
-		.out (bp__pc_next1)
-	);
-	wire [INSN_INDEX_WIDTH-1:0] bp__pc_next1;
+	wire [INSN_INDEX_WIDTH-1:0] bp__pc_next1 = bp__predicted_next_insn_index;
 
 	Mux2to1 #(.WIDTH(INSN_INDEX_WIDTH)) pc_mux(
 		.input0 (bp__pc_next1),
