@@ -1,0 +1,24 @@
+24-05-17
+
+Bubblesort
+- Without the LED code.
+
+User Time elapsed = 6.868907 seconds.
+Simulated CPU Time elapsed = 4.479960E-01 seconds.
+Simulated Clock Cycles = 26879760
+Cycles Spent Waiting = 6054737 (22.53%)
+Instruction Simulation Rate = 3913251.41 Cycles/Second.
+Estimated CPU-only Energy = 0.000000E+00
+
+DYNINSTR
+Dynamic instruction count = [20825022], fetched instructions = [21955046]
+
+icetime for bubblesort
+Total number of logic levels: 35
+Total path delay: 70.95 ns (14.10 MHz)
+- therefore a clock freq of 6 MHz is SAFE.
+
+
+CLOCK RATE MODIFICATION
+4.9867-(-2.4930) = 7.4797
+pin output frequency = 1.8048852227 Hz, much less than 5 Hz.

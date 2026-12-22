@@ -1,0 +1,69 @@
+
+# Load on to device
+- Make sure jumpers on J19 are both horizontal.
+- Plug in and switch on SW2
+- [Admin] usbipd list  >  usbipd bind --busid ___  >  usbipd attach --wsl --busid ___   >  [WSL] lsusb
+* sudo iceprog -S xx.bin
+
+# Notes
+In processor, the repo comes with a `verilog` symlink file which points to `sail-core/verilog`. This may not work.
+If not, in the `processor` directory, run `ln -s sail-core/verilog`.
+
+
+A5 B5 C5
+
+
+yosys -p 'hierarchy -check; proc; opt; fsm; memory; opt; select Alu; show -format pdf -colors 33 -width -stretch -prefix mybeans' verilog/alu.v
+
+yosys -p 'proc; opt; fsm; memory; opt; select Alu; show -format pdf -colors 33 -width -stretch -prefix mybeans' ../processor/verilog/alu.v
+
+C:\installs\nextpnr\Release\nextpnr-ice40 --up5k --package uwg30 --json ../build/sail.json --pcf pcf/sail.pcf --asc ../build/sail.asc -q -l ../build/nextpnr_log.txt
+
+
+nextpnr:
+	--no-route   to get timing information sooner.
+	--parallel-refine   can save several seconds, but is experimental. Gives non-deterministic results.
+	--opt-timing   experimental additional timing optimisation, but increases placement time.
+	-- threads 12   doesn't seem to affect anything.
+
+
+
+
+
+[docker] ./build.py bubblesort
+[Win] ./cpu.bat
+[docker] ./build.py p
+
+
+Visualise netlist JSON files:
+netlistsvg input_json_file [-o output_svg_file] [--skin skin_file
+
+Disassembly:
+/f-of-e-tools/tools/sunflower/tools/bin/riscv32-elf-objdump -d <binary file's name>
+
+
+
+
+
+
+URLs collected:
+
+https://en.wikipedia.org/wiki/Out-of-order_execution
+https://en.wikipedia.org/wiki/Central_processing_unit
+https://en.wikipedia.org/wiki/Speculative_execution
+https://en.wikipedia.org/wiki/Register_renaming
+https://en.wikipedia.org/wiki/Instruction_pipelining
+https://en.wikipedia.org/wiki/Branch_predictor
+
+https://github.com/YosysHQ/yosys
+Searching for "processor forwarding unit" etc
+https://github.com/srpoyrek/RISC-V
+https://github.com/mazy1998/RISC-V-Processor
+https://home.ustc.edu.cn/~louwenqi/reference_books_tools/Computer%20Organization%20and%20Design%20RISC-V%20edition.pdf
+
+https://github.com/riscv-software-src/riscv-tests/blob/master/isa/macros/scalar/test_macros.h
+https://github.com/riscv-software-src/riscv-tests/blob/master/isa/rv64ui/lhu.S
+https://github.com/riscv-software-src/riscv-tests/blob/master/isa/rv64ui/sb.S
+https://github.com/riscv-verification/riscv-tests
+https://github.com/riscv-ovpsim/imperas-riscv-tests/tree/v20230724/riscv-test-suite/rv32i_m/I
+https://github.com/riscv-non-isa/riscv-asm-manual/blob/main/riscv-asm.md

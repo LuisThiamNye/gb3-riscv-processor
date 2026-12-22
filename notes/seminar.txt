@@ -1,0 +1,29 @@
+ICE40 UltraPlus Family Data Sheet
+- P39 PLL
+	- Importan properties
+		- Input frequency
+			- Minimum frequency going in is 10 MHz. Max frequency to feed in is 133 MHz.
+		- Output frequency
+
+
+Final competition: you'll get the binary and any other associated build files e.g. .sr file.
+
+Not revealing how large the competition program will be.
+Recommends making the processor parameterisable, to quickly change the size of supported memory regions.
+
+Pro tip: number of candidate designs.
+
+Competition program:
+- Blinks LED at first, does a computation, then blinks it again to measure execution time.
+- Will NOT use the CSRs.
+
+Clock gating unlikely to be effective. Most beneficial if the benefits outweight the overhead of adding the clock gate. Would use at least an entire logic cell, and the cell could potentially be placed far away from the cells it is connected to.
+
+Everything affects power dissipation. Everything affects everything.
+
+Power dissipation:
+- Some information in the data sheet that would give additional ideas about thing to do about power dissipation.
+
+Measuring resource usage. Look primarily at LUTs.
+
+

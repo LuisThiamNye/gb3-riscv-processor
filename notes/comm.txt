@@ -1,0 +1,34 @@
+2024-05-25
+
+Here is my progress so far:
+- I have added a benchmark that runs the tests in the public-domain stb_divide library, and it signals if the tests fail. This gives me two programs to compare Verilog changes with: bubblesort and stb_divide.
+- I tried out a bunch of tweaks to the Verilog to see how they affected the maximum clock rate as reported by nextpnr. See my branch `luistn`.
+
+Some of those tweaks gave me marginal improvements to the clock rate (from 12.13 MHz to 14.49 MHz for bubblesort, and 13.49 MHz to 13.56 MHz for stb_divide).
+
+Other tweaks, like the changes I attempted in sign_mask_gen (like reducing the register size) only made the maximum clock rate worse.
+
+Overall, this is not great progress towards the goal of improving performance. I may need to employ some more radical strategies.
+
+I tried out Max's DSP adder and subtractor. For bubblesort, the DSP adder seemed to slightly improve the maximum clock rate (14.49 to 14.84), but then when I implemented the subtractor, that interestingly reduced the clock rate (14.48 to 13.93) — I don't know what's going on there.
+
+The parameters for the DSP blocks were not correct, since I got the warning "detected unknown/unsupported DSP config, defaulting to 16x16 MUL". The DSP pdf references the ICE technology library (SBTICETechnologyLibrary201701.pdf) which lists all valid configurations at the top of page 142. So, I set the parameters according to add_sub_32_bypassed_unsigned as I don't think we are doing any cascading or anything.
+
+However, even with those fixes to the parameters, the DSP blocks still caused the stb_divide test to fail, which suggested they weren't doing addition/subtraction properly. When I removed the DSP subtractor, stb_divide appeared to work correctly again, so I swapped around the inputs and restored the DSP subtractor. That appears to make the stb_divide tests work again.
+
+The final maximum clock rates for this configuration are 13.60 MHz for bubblesort and 14.30 MHz for stb_divide.
+
+One thing that I haven't looked into and am not sure about is how the DSP adder/subtractor interacts with the clock signal newly introduced to the ALU and the significance of that. Previously the ALU seemed to be a combinational cirucit and was not clocked.
+
+
+--------------
+
+I'm beginning to think that finding ways to increase the clock speed might not be the best strategy, because:
+- It may take a lot of significant structural changes to buy enough budget to double the clock speed (assuming it is possible at all within our constraints). And I'm not sure which parts, nor how many parts, need to be changed to accommodate that, or even how to approach the problem.
+- A PLL may allow more exotic frequencies, but could be bad for power consumption in a way that does not justify a possible marginal performance increase if the clock rate isn't that much higher.
+
+Maybe I'll need to start looking into ways of improving the instruction throughput without increasing clock rate. Approaching the problem this way has the advantage that there is more budget for latency.
+
+This may involve more advanced techniques used by Real Men, like caching, better branch prediction, out-of-order execution, register renaming, or even speculative execution. Those would require more research, and risks adding a lot of implementation complexity affecting power and resource usage.
+
+I'd like to look at mitigating the effect of `clk_stall`. I assume the stall is necessary because the logic in data_mem is complex enough that the propagation delay is too much for one cycle. I'm not sure if a cache would be able to provide any advantage here. It may be possible to do stuff like out-of-order execution, or have a separate write pipeline whereby instruction can continue to be executed uninterrupted as long as they aren't memory loads. A simpler possible improvement is to have a fast-path for memory operations when the address is aligned to a four-byte boundary.

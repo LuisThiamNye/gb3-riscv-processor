@@ -1,0 +1,186 @@
+program.hex is a simple list of RISC-V instructions.
+4096 bytes is reserved for the program section (this number is given to srec2hex).
+The data section (data.hex) starts in memory at an offset of 4096.
+init.S defines where the stack starts.
+
+The program loops because init.S does not set the return address, which is left as zero. Thus, when returning from `main`, we jump back to the very beginning.
+
+I can confirm that the results are deterministic, at least for the timing data from nextpnr. But not deterministic when using --parallel-refine, regardless of seed or router.
+
+The pre- and post-route timing results from next-pnr are within a few 0.1 MHz of each other.
+--seed does not make the router deterministic, for both router1 and router2.
+router2 is much faster but gives worse maximum clock rates.
+
+Varying the PNR seed causes max clock rate variations by a few 0.1 MHz.
+
+@Correction1
+Observation: at least for bubblesort, the program execution time gets longer over time.
+
+Programs:
+v1.bs1: original, 6 MHz
+- clk 14.00
+v2-1.bs2: bubblesort, 12 MHz
+- clk 12.13
+v2-1.sdiv1: stb_divide, 12 MHz
+- clk 13.49
+v3.bs3: Modify instruction_mem.v to use subscripting instead of >>, and reduce instruction memory size.
+- clk 14.31
+v2-2.bs4: Exactly as bs3, but without the instruction_mem.v changes.
+- clk 13.32
+v4.bs5: Reduce LED register size and some cleanup to data_mem.v
+- clk 14.31
+v5.bs6: (PR #5) use smaller muxes where possible.
+- clk 14.49
+v6.bs7: Use a SB_DFFN in the branch predictor.
+- clk 14.49
+v7.bs8: Modify sign_mask_gen to use simpler dataflow model for the combinational circuit.
+- clk 13.92
+v8.bs9: Backtrack slightly to use sequential assignment in sign_mask_gen.
+- clk 13.92
+v9.bs10: Revert sign_mask back to having the extra bit.
+- clk 14.37
+v10-1.bs11: Revert back to bs7, then use Max's DSP adder from (https://github.com/woody-lam-cwl/gb3-resources/commit/6c42d8d840cf487a1fe29b7f06e5c3d5bb1cbd42).
+- clk 14.84
+- "Warning: detected unknown/unsupported DSP config, defaulting to 16x16 MUL." (x3)
+v10-2.bs12: Add Max's DSP subtractor from (https://github.com/woody-lam-cwl/gb3-resources/commit/70f983c5e8d2796b9507114f4d074cc66d540b48)
+- clk 13.93
+- "Warning: detected unknown/unsupported DSP config, defaulting to 16x16 MUL." (x4)
+v10-3.bs13: Fixed the DSP parameters for correct ADDSUB operation.
+- clk 13.93
+v11.bs14: Added 'enable' signal to DSP adder/subtractor.
+- clk 12.78
+v10-3.sdiv2: Reverted to bs13, with intent to test for correctness.
+- clk 14.30
+- Results in test errors.
+v9.sdiv3: Same as bs10.
+- clk 13.47
+v6.sdiv4: Same as bs7.
+- clk 13.56
+v12.sdiv5: sdiv2, but without the DSP subtractor effective.
+- clk 14.42
+v13.sdiv6: Restore the DSP subtactor with the inputs swapped around.
+- clk 14.30
+v13.bs15: same as sdiv6
+- clk 13.60
+
+v14: concurrent assignment in ALU.
+v15: split up shift into modules.
+v16: ALU: combinational logic using @*
+v17: Major refactoring. 65990e8dd72a1f695f7fbf025136fb7f065d3c3e
+- .b: clk 14.40
+v18: Don't stall when writing to memory when addresses are 4-byte aligned.
+- .b: clk 14.14, time 1.68
+v19: Supposed to be the same as v17. Using Windows. placer=SA.
+- .b: clk 14.69, time 1.66 @Correction1
+- .d: (placer=heap) time 2.34
+v20: Don't stall writing to memory. placer=Heap.
+- .d: clk 14.69, time 2.25
+v21: Fast write path for all naturally aligned addresses.
+- .b: clk 13.42, time 1.58
+- .d: tests pass.
+@Correction1 encountered. All (uncorrected) times prior to this point are unreliable.
+v22: Use DSP adder in branch predictor.
+- .b: clk 13.78, time 1.54
+v23: Branch predictor: Always predict the branch.
+- .b: clk 14.02, time 1.56
+v24: Branch predictor: 2-bit 
+- .b: time 1.64; initial run takes time 2.95.
+v25: ^^ Use the current available `mm_branch_buffer_index` instead of `prev_mm_branch_buffer_index`.
+- .b: No significant difference.
+v26: ^^ Use prev_actual_branch_decision rather than actual_branch_decision
+- .b: clk 14.05, time  1.63; No improvement.
+v27: Revert to v22 and remove all CSR features.
+- .d: clk 15.07, time 2.25
+v28: Remove excess wires and register bits. Revert to default addition.
+- .b: clk 14.19, time 1.58
+v29: Enable DSP adder/subtractor for ALU only.
+- .b: clk 14.01
+	Remark: the critical path goes from the forwarding unit to the ALU (op_sra) and to memory write. I can't see much that can be done about it.
+v30: ALU: Move simple ops back into the case statement.
+- .b: clk 15.30, time 1.57
+	Note: moving back the shift operations gives worse results.
+v31: ALU: Use single DSP block for addition and subtraction.
+- .b: clk 14.55
+v32: ALU: Move shifts back into the case statement.
+- .b: clk 15.37
+v33 ALU: Restore addition and subtraction as they initially were.
+- .b: clk 15.60
+v34: Use casez for data memory writing.
+- .b: clk 16.04 (using random seed)
+Trying PLL with 16 MHz. Compiles, but just doesn't work on the device.
+
+ALU stalling modification doesn't work. I'm getting non-deterministic results with each compile. Maybe stalling the ALU confuses the data_mem state machine and vice versa, by causing additional cycles. This requires more careful thinking.
+
+v35: Memory reads in two cycles instead of three.
+- .b: clk 14.84, time 1.24
+v36: Eliminate stalling due to memory reads.
+- .b: clk 12.66, time 0.90
+- .d: clk 12.59, time 2.08
+v37: Clean up control unit logic and drop the last two instruction bits.
+- .b: clk 12.78
+v38: Remove redundant MemtoReg signal.
+- .b: clk 12.30
+v39: Move the ALU into the MEM stage for more clock rate budget.
+- .b: clk 14.06
+v40: Make branch_active independent of the ALU result.
+- .b: clk 14.57
+v41: DSP adder for effective address calculation.
+- .b: clk 17.78
+- .d: clk 17.53, time 2.08
+v42: Use PLL to achieve a 16 MHz clock.
+- .b: clk 17.80, time 0.67
+- .d: clk 17.42, time 1.56
+v43: 17.5 MHz clock.
+- .b: clk 17.72, time 0.62
+- .d: clk 17.26, time 1.43
+v44: Use RAM blocks for instruction memory, and DSP adders in ALU.
+- .b: clk 17.76
+
+Note: the bottleneck is largely the ALU, but I still can't get stalling to work.
+
+v45: Make the ALU clocked (maybe slightly better average maximum clock rate)
+- .b: clk 17.60
+v46: Reduce type_mask and simplify logic for read_data in data_mem.
+- .b: clk 19.45
+- .d: clk 19.08 (tests pass)
+v47: Reduce data address bits.
+- .b: clk 18.17 & 19.47
+v48: Remove redundant DSP adder and set RegWrite to low when rd is zero.
+- .b: clk 18.34
+- .t: clk 19.11, lc 1844 (tests pass)
+v49: Remove illegal case defaults and add defaults where not present.
+- .t: clk 19.88, lc 1851 (tests pass)
+v50: ALU: Revert the default case, to greatly improve resource usage.
+- .t: clk 19.49, lc 1832 (tests pass)
+v51: Use DSP adders in three more places.
+- .t: clk 18.07, lc 1811 (tests pass)
+v52: Revert DSP adder for jump target calculation.
+- .t: clk 18.69, lc 1811 (tests pass)
+v53: Revert to v51 and revert the DSP adder in the branch predictor
+- .t: clk 19.43, lc 1821 (tests pass)
+	Observation: introducing the DSP adder in the branch predictor has a significant clock rate cost.
+v54: Remove support for FENCE and FENCE.I instructions.
+- .t: clk 19.27, lc 1810
+
+Note: I attempted to replace the pipeline flush muxes with synchronous-reset D-type flip flops, but was unable to get that to work, even with a few variations.
+
+v55: ALU: Use the subtraction result to compute the less-than result.
+- .t: clk 21.57, lc 1780
+v56: ALU: Less-than op: Use 'case' instead of continuous assignment.
+- .t: clk 21.23, lc 1775
+v57: Increase clock speed to 21 MHz.
+- .b: clk 21.53, lc 1774, time 0.511
+- .d: clk 21.38, lc 1774, time 1.18
+v58: Fix the branch predictor.
+- .c: clk 21.41, lc 1775
+
+Unused instructions in softwareblink and competition benchmark: SLT, SRA, SLTI, SLTIU, SRAI, LB, LH, LHU, SB, SH, AUIPC, FENCE, FENCE_I
+
+v59: Aggressively remove support for unused instructions. @23.5 MHz, placer=SA, seed=420
+- .c: clk 23.81, lc 1647
+v60: Disable all DSP blocks and set clock frequency to 17 MHz.
+- .c: clk 17.05
+v61: v58 with all DSP blocks disabled. @17 MHz.
+v62: Same as v59, but disable only one DSP block. @23.5 MHz, placer=SA, seed=420
+v63: Same as v59, running at @24 MHz, placer=SA, seed=423
+v64: Remove branch predictor; Always predict the branch isn't taken. @24 MHz

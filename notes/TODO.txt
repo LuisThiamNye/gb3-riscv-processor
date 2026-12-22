@@ -1,0 +1,22 @@
+TODO
+
+https://f-of-e.org/chapter-04
+
+- Do a test with the branch predictor fixed.
+
+- DSP adders.
+- An implementation without FENCE or FENCE.I, both of which are not applicable. 
+
+- With data mem stalling gone, try to reintroduce ALU stalling.
+- Investigate ways of speeding up ALU operations.
+
+- DFF with reset signal instead of muxes.
+- Cut off forwarding unit. May require stalling though.
+- Delete branch predictor?
+
+
+
+
+Shortcuts:
+- Don't check for overflow when doing number comparisons (lts, ltu) in the ALU.
+

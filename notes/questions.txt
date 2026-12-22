@@ -1,0 +1,13 @@
+- Can we assume that the effective addresses of load/store instructions are naturally aligned? Should the processor support load/store instructions with effective addresses that are not naturally aligned?
+	- Just support what the baseline processor already supports.
+- Is the output of the competition benchmark deterministic?
+	- Yes.
+- Will the competition program be compiled with optimisations?
+	- Not disclosed.
+
+- What are the bounds on the program's instruction/data region and stack size?
+
+
+
+- Is there utility in a cache?
+- Inconsistent execution times affected by things other than clock rate? First run is very slow, and execution times get longer as time goes on.
